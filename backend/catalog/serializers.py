@@ -184,6 +184,7 @@ class CategoryAdminSerializer(serializers.ModelSerializer):
         if self.instance is None:
             return attrs
 
+
         product_type = attrs.get("product_type", self.instance.product_type)
         if (
             product_type != self.instance.product_type
