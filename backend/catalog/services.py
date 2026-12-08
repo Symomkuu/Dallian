@@ -7,6 +7,7 @@ live in one place instead of inside the models.
 from django.db import transaction
 from django.utils.text import slugify
 
+
 from catalog.models import SLUG_MAX_LENGTH, ProductImage
 
 
