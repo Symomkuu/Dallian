@@ -27,6 +27,7 @@ export interface SizeOption {
 export interface Product {
   id: string;
   slug: string;
+  sku?: string;
   name: string;
   productType?: ProductType;
   category: Category;

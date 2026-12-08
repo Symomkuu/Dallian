@@ -193,7 +193,7 @@ function ShopHero({ productType }: { productType: ProductType }) {
           </div>
 
           <h1 className="font-serif text-2xl italic leading-[1.15] text-white sm:text-3xl lg:text-5xl animate-hero-land">
-            {productType === 'wig' ? 'The Art of Unspoken Elegance' : 'Style for Every Occasion'}
+            {productType === 'wig' ? 'The Art of Unspoken Elegance' : 'Shop Clothes & Outfits in Kenya'}
           </h1>
 
           <p className="mt-2 text-xs leading-relaxed text-white/85 sm:mt-3 sm:text-base min-h-[3.6rem] sm:min-h-[3rem]">
@@ -226,7 +226,13 @@ function ShopHero({ productType }: { productType: ProductType }) {
   );
 }
 
-export function ShopPageClient({ productType }: { productType: ProductType }) {
+export function ShopPageClient({
+  productType,
+  initialProducts,
+}: {
+  productType: ProductType;
+  initialProducts?: Product[];
+}) {
   const searchParams = useSearchParams();
 
   const query = searchParams.get('q') ?? '';
@@ -234,6 +240,7 @@ export function ShopPageClient({ productType }: { productType: ProductType }) {
   const categoryParam = searchParams.get('category');
   const styleParam = productType === 'wig' ? searchParams.get('style') : null;
   const shopPath = productType === 'wig' ? '/shop' : '/shop/outfits';
+  const hasInitialProducts = initialProducts !== undefined;
 
   // Interactive filter state synchronized with URL parameters
   const [prevParams, setPrevParams] = useState({ categoryParam, styleParam, productType });
@@ -277,11 +284,13 @@ export function ShopPageClient({ productType }: { productType: ProductType }) {
 
   const [sort, setSort] = useState(searchParams.get('sort') ?? 'featured');
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [productList, setProductList] = useState<Product[]>([]);
+  const [productList, setProductList] = useState<Product[]>(() => initialProducts ?? []);
   const [categories, setCategories] = useState<StoreCategory[]>([]);
   const [hairstyles, setHairStyles] = useState<StoreHairStyle[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadedProductType, setLoadedProductType] = useState<ProductType | null>(null);
+  const [loading, setLoading] = useState(!hasInitialProducts);
+  const [loadedProductType, setLoadedProductType] = useState<ProductType | null>(
+    hasInitialProducts ? productType : null
+  );
   const [loadError, setLoadError] = useState<string | null>(null);
   const isLoading = loading || loadedProductType !== productType;
   const currentLoadError = loadedProductType === productType ? loadError : null;
@@ -292,7 +301,7 @@ export function ShopPageClient({ productType }: { productType: ProductType }) {
 
     Promise.all([
       fetchStoreCategories(productType).catch(() => []),
-      productType === 'wig' ? fetchStoreHairStyles() : Promise.resolve([]),
+      productType === 'wig' ? fetchStoreHairStyles().catch(() => []) : Promise.resolve([]),
       fetchStoreProducts({ product_type: productType, page_size: 100 }),
     ])
       .then(([cats, styles, productsRes]) => {
@@ -325,10 +334,15 @@ export function ShopPageClient({ productType }: { productType: ProductType }) {
   useEffect(() => {
     let active = true;
 
+    const productsRequest =
+      initialProducts === undefined
+        ? fetchStoreProducts({ product_type: productType, page_size: 100 })
+        : Promise.resolve(null);
+
     Promise.all([
       fetchStoreCategories(productType).catch(() => []),
-      productType === 'wig' ? fetchStoreHairStyles() : Promise.resolve([]),
-      fetchStoreProducts({ product_type: productType, page_size: 100 }),
+      productType === 'wig' ? fetchStoreHairStyles().catch(() => []) : Promise.resolve([]),
+      productsRequest,
     ])
       .then(([cats, styles, productsRes]) => {
         if (!active) return;
@@ -363,7 +377,7 @@ export function ShopPageClient({ productType }: { productType: ProductType }) {
     return () => {
       active = false;
     };
-  }, [productType]);
+  }, [initialProducts, productType]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();

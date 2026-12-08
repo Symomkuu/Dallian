@@ -23,6 +23,7 @@ export function ProductCard({ product, onQuickView, layout = 'grid' }: ProductCa
 
   const activeColorObj = product.colors?.find((c) => c.name === selectedColor) || product.colors?.[0];
   const displayedImage = activeColorObj?.image || product.images?.[0] || '/ee976c31-e0c9-4d59-a85f-bc2c81c58448.jpg';
+  const productTypeLabel = product.productType === 'clothing' ? 'outfit' : 'wig';
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -56,7 +57,7 @@ export function ProductCard({ product, onQuickView, layout = 'grid' }: ProductCa
         <Link to={`/product/${product.slug}`} aria-label={product.name} className="block">
           <Image
             src={displayedImage}
-            alt={`${product.name} — ${product.style || ''} wig modelled`}
+            alt={`${product.name} ${productTypeLabel}`}
             width={400}
             height={500}
             className="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-105"

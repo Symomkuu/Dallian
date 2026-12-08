@@ -86,6 +86,7 @@ function NewProductForm() {
   // ── Basic Info ──────────────────────────────────────────────────────────
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [sku, setSku] = useState('');
 
   const [categories, setCategories] = useState<DashboardCategory[]>([]);
   const [categoryId, setCategoryId] = useState('');
@@ -360,6 +361,7 @@ function NewProductForm() {
       const product = await createDashboardProduct({
         name: name.trim(),
         description: description.trim() || undefined,
+        sku: sku.trim() || undefined,
         product_type: productType,
         category: Number(categoryId),
         hairstyle: hairstyleId ? Number(hairstyleId) : null,
@@ -501,6 +503,20 @@ function NewProductForm() {
                 onChange={(e) => setName(e.target.value)}
               />
               {errors.name && <p className="mt-1.5 text-xs font-medium text-red-600">{errors.name}</p>}
+            </div>
+
+            <div>
+              <label className={labelClass} htmlFor="product-sku">
+                SKU (optional)
+              </label>
+              <input
+                id="product-sku"
+                type="text"
+                className={inputClass}
+                placeholder={productType === 'clothing' ? 'e.g. DL-DR-001' : 'e.g. DL-HD-001'}
+                value={sku}
+                onChange={(e) => setSku(e.target.value)}
+              />
             </div>
 
             {/* Description */}

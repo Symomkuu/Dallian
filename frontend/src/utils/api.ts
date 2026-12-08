@@ -728,6 +728,7 @@ export function formatProductFromBackend(
   return {
     id: String(item.id),
     slug: item.slug,
+    sku: 'sku' in item && item.sku ? item.sku : undefined,
     name: item.name,
     productType: item.product_type,
     category: (item.category?.name || item.category?.slug || 'Hair') as Category,

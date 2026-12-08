@@ -710,12 +710,12 @@ export default function EditProductPage() {
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
                 <label className={labelClass} htmlFor="product-sku">
-                  SKU (Stock Keeping Unit)
+                  SKU (optional)
                 </label>
                 <input
                   id="product-sku"
                   type="text"
-                  placeholder="e.g. DL-HD-001"
+                  placeholder={productType === 'clothing' ? 'e.g. DL-DR-001' : 'e.g. DL-HD-001'}
                   className={inputClass}
                   value={sku}
                   onChange={(e) => setSku(e.target.value)}
