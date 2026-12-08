@@ -7,7 +7,8 @@ from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.test import TestCase
 
-from catalog.models import Category, HairStyle, Product, ProductImage
+from catalog.models import Category, HairStyle, Product, ProductImage, ProductType
+from catalog.serializers import ProductAdminSerializer
 from catalog.services import (
     add_product_image,
     assign_slug,
@@ -90,6 +91,14 @@ class CategoryModelTests(TestCase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             make_category(name="LACE FRONT")
 
+    def test_same_category_name_can_be_used_for_different_product_types(self):
+        make_category(name="Accessories")
+        clothing_category = make_category(
+            name="Accessories",
+            product_type=ProductType.CLOTHING,
+        )
+        self.assertEqual(clothing_category.product_type, ProductType.CLOTHING)
+
     def test_category_in_use_cannot_be_deleted(self):
         """A category with a product can only be deactivated, not deleted."""
         category = make_category()
@@ -134,6 +143,80 @@ class HairStyleModelTests(TestCase):
 
 class ProductModelTests(TestCase):
     """Product rules: price, previous price, and SKU uniqueness."""
+
+    def test_product_category_must_match_its_type(self):
+        """A wig category cannot be assigned to a clothing product."""
+        category = make_category()
+        serializer = ProductAdminSerializer(
+            data={
+                "name": "Summer Dress",
+                "product_type": ProductType.CLOTHING,
+                "category": category.pk,
+                "price": "5000.00",
+                "stock_quantity": 3,
+            }
+        )
+        self.assertFalse(serializer.is_valid())
+        self.assertIn("category", serializer.errors)
+
+    def test_dashboard_serializer_creates_a_clothing_product(self):
+        """The staff product API accepts the clothing product type."""
+        category = make_category(product_type=ProductType.CLOTHING)
+        serializer = ProductAdminSerializer(
+            data={
+                "name": "Summer Dress",
+                "product_type": ProductType.CLOTHING,
+                "category": category.pk,
+                "price": "5000.00",
+                "stock_quantity": 3,
+            }
+        )
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        product = serializer.save()
+        self.assertEqual(product.product_type, ProductType.CLOTHING)
+
+    def test_public_category_list_can_filter_by_type(self):
+        """The storefront category endpoint defaults to wig-specific categories."""
+        wig_category = make_category(name="Lace Front")
+        clothing_category = make_category(
+            name="Dresses",
+            product_type=ProductType.CLOTHING,
+        )
+
+        wig_response = self.client.get("/api/store/categories/")
+        clothing_response = self.client.get(
+            "/api/store/categories/?product_type=clothing"
+        )
+
+        self.assertEqual(
+            [item["id"] for item in wig_response.json()],
+            [wig_category.pk],
+        )
+        self.assertEqual(
+            [item["id"] for item in clothing_response.json()],
+            [clothing_category.pk],
+        )
+
+    def test_public_product_list_can_filter_by_type(self):
+        """The storefront API returns only the requested product type."""
+        wig_category = make_category()
+        clothing_category = make_category(
+            name="Dresses",
+            product_type=ProductType.CLOTHING,
+        )
+        clothing = make_product(
+            name="Summer Dress",
+            category=clothing_category,
+            product_type=ProductType.CLOTHING,
+        )
+        make_product(name="Body Wave Wig", category=wig_category)
+
+        response = self.client.get("/api/store/products/?product_type=clothing")
+
+        self.assertEqual(response.status_code, 200)
+        products = response.json()["results"]
+        self.assertEqual([item["id"] for item in products], [clothing.pk])
+        self.assertEqual(products[0]["product_type"], ProductType.CLOTHING)
 
     def test_price_must_be_above_zero(self):
         """A zero or negative price is rejected by the database."""

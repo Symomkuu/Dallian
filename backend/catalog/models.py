@@ -40,9 +40,19 @@ class SluggedModel(TimeStampedModel):
         return str(self.name)
 
 
-class Category(SluggedModel):
-    """A group of products, such as Lace Front or Bob."""
+class ProductType(models.TextChoices):
+    WIG = "wig", "Wigs"
+    CLOTHING = "clothing", "Clothing"
 
+
+class Category(SluggedModel):
+    """A group of products belonging to one product type."""
+
+    product_type = models.CharField(
+        max_length=20,
+        choices=ProductType.choices,
+        default=ProductType.WIG,
+    )
     image_url = models.URLField(max_length=500, blank=True)
     seo_name = models.CharField(
         max_length=255, blank=True, help_text="Title shown to search engines."
@@ -57,8 +67,11 @@ class Category(SluggedModel):
         verbose_name_plural = "categories"
         ordering = ["sort_order", "name"]
         constraints = [
-            # "Lace Front" and "lace front" count as the same name
-            models.UniqueConstraint(Lower("name"), name="unique_category_name_ci"),
+            models.UniqueConstraint(
+                Lower("name"),
+                "product_type",
+                name="unique_category_name_type_ci",
+            ),
         ]
 
 
@@ -83,8 +96,13 @@ class HairStyle(SluggedModel):
 
 
 class Product(SluggedModel):
-    """A wig listed in the shop. Each colour is its own product for now."""
+    """A product listed in the shop."""
 
+    product_type = models.CharField(
+        max_length=20,
+        choices=ProductType.choices,
+        default=ProductType.WIG,
+    )
     category = models.ForeignKey(
         Category, on_delete=models.PROTECT, related_name="products"
     )

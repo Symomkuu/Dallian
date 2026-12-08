@@ -23,7 +23,8 @@ const emptySubscribe = () => () => {};
 
 const navLinks = [
   { label: 'Home', to: '/' },
-  { label: 'Shop', to: '/shop' },
+  { label: 'Shop Wigs', to: '/shop' },
+  { label: 'Shop Outfits', to: '/shop/outfits' },
   { label: 'Services', to: '/services' },
   { label: 'Latest News', to: '/news' },
   { label: 'About Us', to: '/about' },
@@ -45,6 +46,9 @@ export function Navbar() {
     }
     if (to === '/shop') {
       return pathname === '/shop' || pathname.startsWith('/product/') || pathname.startsWith('/category/');
+    }
+    if (to === '/shop/outfits') {
+      return pathname === '/shop/outfits';
     }
     return pathname === to || pathname.startsWith(`${to}/`);
   };

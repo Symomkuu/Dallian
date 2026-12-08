@@ -100,6 +100,39 @@ body {
   will-change: transform, opacity, filter;
 }
 
+@keyframes outfit-word-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.animate-outfit-word-reveal {
+  animation: outfit-word-reveal 0.35s ease-out both;
+}
+
+.outfit-word-hidden {
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-outfit-word-reveal,
+  .outfit-word-hidden {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

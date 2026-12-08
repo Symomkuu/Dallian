@@ -111,7 +111,7 @@ export default function ShopPage() {
         {JSON.stringify(shopSchema)}
       </script>
       <Suspense fallback={<div className="min-h-[70vh] bg-cream" />}>
-        <ShopPageClient />
+        <ShopPageClient productType="wig" />
       </Suspense>
     </>
   );

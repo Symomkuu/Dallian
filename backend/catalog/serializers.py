@@ -10,6 +10,7 @@ from catalog.models import (
     ProductImage,
     ProductReview,
     ProductSize,
+    ProductType,
 )
 from catalog.services import add_product_image, assign_slug, set_primary_image
 
@@ -22,7 +23,15 @@ class CategorySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Category
-        fields = ("id", "name", "slug", "image_url", "seo_name", "seo_description")
+        fields = (
+            "id",
+            "name",
+            "slug",
+            "product_type",
+            "image_url",
+            "seo_name",
+            "seo_description",
+        )
 
 
 class HairStyleSerializer(serializers.ModelSerializer):
@@ -109,6 +118,7 @@ class ProductListSerializer(serializers.ModelSerializer):
             "id",
             "name",
             "slug",
+            "product_type",
             "category",
             "hairstyle",
             "price",
@@ -159,6 +169,7 @@ class CategoryAdminSerializer(serializers.ModelSerializer):
             "id",
             "name",
             "slug",
+            "product_type",
             "image_url",
             "seo_name",
             "seo_description",
@@ -302,6 +313,7 @@ class ProductAdminSerializer(serializers.ModelSerializer):
             "id",
             "name",
             "slug",
+            "product_type",
             "category",
             "hairstyle",
             "sku",
@@ -327,6 +339,15 @@ class ProductAdminSerializer(serializers.ModelSerializer):
         )
         if previous_price is not None and price is not None and previous_price <= price:
             raise serializers.ValidationError({"previous_price": "Must be higher than the price."})
+
+        product_type = attrs.get(
+            "product_type", getattr(self.instance, "product_type", ProductType.WIG)
+        )
+        category = attrs.get("category", getattr(self.instance, "category", None))
+        if category and category.product_type != product_type:
+            raise serializers.ValidationError(
+                {"category": "Select a category for this product type."}
+            )
         return attrs
 
     def create(self, validated_data):

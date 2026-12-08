@@ -33,11 +33,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const title = `${product.name} | Dallian Luxe Hair Nairobi`;
+  const productTypeLabel = product.productType === 'clothing' ? 'clothing' : 'wig';
   const description = product.description
     ? product.description.length > 155
       ? `${product.description.slice(0, 155).trim()}...`
       : product.description
-    : `Shop ${product.name} at Dallian Luxe Hair Nairobi.`;
+    : `Shop ${product.name} ${productTypeLabel} at Dallian Luxe Hair Nairobi.`;
 
   const primaryImage = product.images?.[0]
     ? product.images[0].startsWith('http')
@@ -78,6 +79,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ProductPage({ params }: PageProps) {
   const { slug } = await params;
   const product = await getProduct(slug);
+  const productTypeLabel = product?.productType === 'clothing' ? 'clothing' : 'wig';
 
   const productSchema = product
     ? {
@@ -87,7 +89,9 @@ export default async function ProductPage({ params }: PageProps) {
         image: product.images.map((img) =>
           img.startsWith('http') ? img : `https://dallian.online${img}`
         ),
-        description: product.description || `${product.name} wig by Dallian Luxe Hair, Nairobi.`,
+        description:
+          product.description ||
+          `${product.name} ${productTypeLabel} by Dallian Luxe Hair, Nairobi.`,
         sku: product.id,
         brand: {
           '@type': 'Brand',
@@ -134,8 +138,11 @@ export default async function ProductPage({ params }: PageProps) {
       {
         '@type': 'ListItem',
         position: 2,
-        name: 'Shop',
-        item: 'https://dallian.online/shop',
+        name: product?.productType === 'clothing' ? 'Shop Outfits' : 'Shop Wigs',
+        item:
+          product?.productType === 'clothing'
+            ? 'https://dallian.online/shop/outfits'
+            : 'https://dallian.online/shop',
       },
       {
         '@type': 'ListItem',

@@ -37,6 +37,8 @@ interface ShopFiltersProps {
   resultCount?: number;
   availableCategories?: CategoryFilterOption[];
   availableHairStyles?: HairStyleFilterOption[];
+  showHairStyles?: boolean;
+  showDefaultCategories?: boolean;
 }
 
 const availabilityOptions = [
@@ -51,18 +53,22 @@ export function ShopFilters({
   onClose,
   availableCategories = [],
   availableHairStyles = [],
+  showHairStyles = true,
+  showDefaultCategories = true,
 }: ShopFiltersProps) {
   // Sort categories alphabetically (A-Z)
   const categoryOptions: CategoryFilterOption[] = useMemo(() => {
     const list =
       availableCategories.length > 0
         ? availableCategories
-        : [
+        : showDefaultCategories
+        ? [
             { id: 'human-hair', name: 'Premium Human Hair', slug: 'human-hair' },
             { id: 'futura', name: 'Japanese Futura wig', slug: 'futura' },
-          ];
+          ]
+        : [];
     return [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-  }, [availableCategories]);
+  }, [availableCategories, showDefaultCategories]);
 
   // Sort hairstyles pulled from backend alphabetically (A-Z) with fallback
   const hairStyleOptions: HairStyleFilterOption[] = useMemo(() => {
@@ -142,7 +148,7 @@ export function ShopFilters({
 
   const activeCount =
     value.categories.length +
-    value.styles.length +
+    (showHairStyles ? value.styles.length : 0) +
     value.availability.length +
     (value.maxPrice < emptyFilters.maxPrice ? 1 : 0);
 
@@ -175,74 +181,78 @@ export function ShopFilters({
 
       <div className="flex-1 overflow-y-auto pb-4">
         {/* Category Filter (Alphabetical order) */}
-        <fieldset className="border-b border-ink/10 py-6">
-          <legend className="label-luxe mb-3.5 text-ink/55">Category</legend>
-          <div className="space-y-2.5">
-            {categoryOptions.map((cat) => {
-              const checked =
-                value.categories.includes(cat.slug) ||
-                value.categories.includes(cat.name) ||
-                value.categories.some(
-                  (c) => c.toLowerCase() === cat.slug.toLowerCase() || c.toLowerCase() === cat.name.toLowerCase()
-                );
+        {categoryOptions.length > 0 && (
+          <fieldset className="border-b border-ink/10 py-6">
+            <legend className="label-luxe mb-3.5 text-ink/55">Category</legend>
+            <div className="space-y-2.5">
+              {categoryOptions.map((cat) => {
+                const checked =
+                  value.categories.includes(cat.slug) ||
+                  value.categories.includes(cat.name) ||
+                  value.categories.some(
+                    (c) => c.toLowerCase() === cat.slug.toLowerCase() || c.toLowerCase() === cat.name.toLowerCase()
+                  );
 
-              return (
-                <label key={cat.id || cat.slug} className="flex cursor-pointer items-center gap-3 text-sm text-ink/75">
-                  <span
-                    className={cx(
-                      'flex h-4 w-4 shrink-0 items-center justify-center border transition-colors duration-150',
-                      checked ? 'border-chestnut bg-chestnut' : 'border-ink/30 bg-white'
-                    )}
-                  >
-                    {checked && <span className="h-1.5 w-1.5 bg-gold" />}
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleCategory(cat)}
-                    className="sr-only"
-                  />
-                  {cat.name}
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
+                return (
+                  <label key={cat.id || cat.slug} className="flex cursor-pointer items-center gap-3 text-sm text-ink/75">
+                    <span
+                      className={cx(
+                        'flex h-4 w-4 shrink-0 items-center justify-center border transition-colors duration-150',
+                        checked ? 'border-chestnut bg-chestnut' : 'border-ink/30 bg-white'
+                      )}
+                    >
+                      {checked && <span className="h-1.5 w-1.5 bg-gold" />}
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleCategory(cat)}
+                      className="sr-only"
+                    />
+                    {cat.name}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
 
         {/* Hair Style / Texture Filter (Pulled from Backend & Alphabetical) */}
-        <fieldset className="border-b border-ink/10 py-6">
-          <legend className="label-luxe mb-3.5 text-ink/55">Hair Style / Texture</legend>
-          <div className="space-y-2.5">
-            {hairStyleOptions.map((style) => {
-              const checked =
-                value.styles.includes(style.slug) ||
-                value.styles.includes(style.name) ||
-                value.styles.some(
-                  (s) => s.toLowerCase() === style.slug.toLowerCase() || s.toLowerCase() === style.name.toLowerCase()
-                );
+        {showHairStyles && (
+          <fieldset className="border-b border-ink/10 py-6">
+            <legend className="label-luxe mb-3.5 text-ink/55">Hair Style / Texture</legend>
+            <div className="space-y-2.5">
+              {hairStyleOptions.map((style) => {
+                const checked =
+                  value.styles.includes(style.slug) ||
+                  value.styles.includes(style.name) ||
+                  value.styles.some(
+                    (s) => s.toLowerCase() === style.slug.toLowerCase() || s.toLowerCase() === style.name.toLowerCase()
+                  );
 
-              return (
-                <label key={style.id || style.slug} className="flex cursor-pointer items-center gap-3 text-sm text-ink/75">
-                  <span
-                    className={cx(
-                      'flex h-4 w-4 shrink-0 items-center justify-center border transition-colors duration-150',
-                      checked ? 'border-chestnut bg-chestnut' : 'border-ink/30 bg-white'
-                    )}
-                  >
-                    {checked && <span className="h-1.5 w-1.5 bg-gold" />}
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleStyle(style)}
-                    className="sr-only"
-                  />
-                  {style.name}
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
+                return (
+                  <label key={style.id || style.slug} className="flex cursor-pointer items-center gap-3 text-sm text-ink/75">
+                    <span
+                      className={cx(
+                        'flex h-4 w-4 shrink-0 items-center justify-center border transition-colors duration-150',
+                        checked ? 'border-chestnut bg-chestnut' : 'border-ink/30 bg-white'
+                      )}
+                    >
+                      {checked && <span className="h-1.5 w-1.5 bg-gold" />}
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleStyle(style)}
+                      className="sr-only"
+                    />
+                    {style.name}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
 
         {/* Price Range Filter */}
         <fieldset className="border-b border-ink/10 py-6">

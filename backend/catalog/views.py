@@ -4,10 +4,11 @@ from decimal import Decimal, InvalidOperation
 
 from django.db.models import F, Q
 from rest_framework import generics
+from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny
 
-from catalog.models import Category, HairStyle, Product, ProductReview
+from catalog.models import Category, HairStyle, Product, ProductReview, ProductType
 from catalog.serializers import (
     CategorySerializer,
     HairStyleSerializer,
@@ -51,11 +52,16 @@ class PublicReadOnlyAPIView:
 
 
 class CategoryListView(PublicReadOnlyAPIView, generics.ListAPIView):
-    """List active categories."""
+    """List active categories for a product type (wigs by default)."""
 
     serializer_class = CategorySerializer
     pagination_class = None
-    queryset = Category.objects.filter(is_active=True)
+
+    def get_queryset(self):
+        product_type = self.request.query_params.get("product_type", ProductType.WIG)
+        if product_type not in ProductType.values:
+            raise ValidationError({"product_type": "Use 'wig' or 'clothing'."})
+        return Category.objects.filter(is_active=True, product_type=product_type)
 
 
 class CategoryDetailView(PublicReadOnlyAPIView, generics.RetrieveAPIView):
@@ -89,6 +95,7 @@ class ProductListView(PublicReadOnlyAPIView, generics.ListAPIView):
     """List active products, with filtering, search and sorting.
 
     Query params:
+      product_type=wig|clothing  only products of this type
       category=<slug>          only products in this category
       hairstyle=<slug>         only products of this hairstyle
       min_price / max_price     price range (inclusive)
@@ -108,6 +115,10 @@ class ProductListView(PublicReadOnlyAPIView, generics.ListAPIView):
             .select_related("category", "hairstyle")
             .prefetch_related("images", "colors__image", "sizes")
         )
+
+        product_type = params.get("product_type")
+        if product_type:
+            queryset = queryset.filter(product_type=product_type)
 
         category_slug = params.get("category")
         if category_slug:

@@ -63,8 +63,8 @@ class CategoryAdmin(admin.ModelAdmin):
     """Admin for product categories."""
 
     ordering = ("sort_order", "name")
-    list_display = ("name", "slug", "is_active", "sort_order", "created_at")
-    list_filter = ("is_active",)
+    list_display = ("name", "product_type", "slug", "is_active", "sort_order", "created_at")
+    list_filter = ("product_type", "is_active")
     search_fields = ("name", "seo_name")
     readonly_fields = ("slug", "created_at", "updated_at")
 
@@ -97,6 +97,7 @@ class ProductAdmin(admin.ModelAdmin):
     ordering = ("-created_at",)
     list_display = (
         "name",
+        "product_type",
         "category",
         "hairstyle",
         "price",
@@ -105,7 +106,7 @@ class ProductAdmin(admin.ModelAdmin):
         "is_featured",
         "created_at",
     )
-    list_filter = ("is_active", "is_featured", "category", "hairstyle")
+    list_filter = ("is_active", "is_featured", "product_type", "category", "hairstyle")
     search_fields = ("name", "sku")
     readonly_fields = ("slug", "created_at", "updated_at")
     autocomplete_fields = ("category", "hairstyle")

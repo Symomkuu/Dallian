@@ -4,6 +4,8 @@ export type HairStyle = 'Straight' | 'Body Wave' | 'Deep Wave' | 'Curly' | 'Bob'
 
 export type Availability = 'in-stock' | 'low-stock' | 'out-of-stock';
 
+export type ProductType = 'wig' | 'clothing';
+
 export type Badge = 'new' | 'featured' | 'bestseller' | (string & {});
 
 export interface ColorOption {
@@ -26,6 +28,7 @@ export interface Product {
   id: string;
   slug: string;
   name: string;
+  productType?: ProductType;
   category: Category;
   categorySlug?: string;
   style: HairStyle;

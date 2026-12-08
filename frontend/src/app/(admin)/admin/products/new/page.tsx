@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { toast } from 'sonner';
+import type { ProductType } from '@/types';
 import {
   CheckIcon,
   ImageIcon,
@@ -60,10 +61,27 @@ const inputClass =
 const labelClass = 'mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-700';
 
 export default function NewProductPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-5xl py-16" />}>
+      <NewProductForm />
+    </Suspense>
+  );
+}
+
+function NewProductForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialProductType = searchParams.get('product_type');
+  const returnToProductList =
+    initialProductType === 'wig' || initialProductType === 'clothing'
+      ? `/admin/products?product_type=${initialProductType}`
+      : '/admin/products';
   const [stepIndex, setStepIndex] = useState(0);
   const step: Step = steps[stepIndex];
   const [submitting, setSubmitting] = useState(false);
+  const [productType, setProductType] = useState<ProductType>(() =>
+    searchParams.get('product_type') === 'clothing' ? 'clothing' : 'wig'
+  );
 
   // ── Basic Info ──────────────────────────────────────────────────────────
   const [name, setName] = useState('');
@@ -95,11 +113,31 @@ export default function NewProductPage() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  const handleProductTypeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const nextType = event.target.value as ProductType;
+    setProductType(nextType);
+    setCategoryId('');
+    setShowAddCategory(false);
+    if (nextType === 'clothing') {
+      setHairstyleId('');
+      setShowAddHairstyle(false);
+    }
+  };
+
   // ── Load categories & hairstyles from backend ────────────────────────────
   useEffect(() => {
-    fetchDashboardCategories()
-      .then(setCategories)
+    let active = true;
+    fetchDashboardCategories(productType)
+      .then((loadedCategories) => {
+        if (active) setCategories(loadedCategories);
+      })
       .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [productType]);
+
+  useEffect(() => {
     fetchDashboardHairStyles()
       .then(setHairstyles)
       .catch(() => {});
@@ -123,14 +161,14 @@ export default function NewProductPage() {
   const handleAddCategory = useCallback(async (newName: string) => {
     setAddingCategory(true);
     try {
-      const created = await createDashboardCategory(newName);
+      const created = await createDashboardCategory(newName, productType);
       setCategories((prev) => [...prev, created]);
       setCategoryId(String(created.id));
       setShowAddCategory(false);
     } finally {
       setAddingCategory(false);
     }
-  }, []);
+  }, [productType]);
 
   // ── Hairstyle add ─────────────────────────────────────────────────────────
   const handleHairstyleSelectChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -322,6 +360,7 @@ export default function NewProductPage() {
       const product = await createDashboardProduct({
         name: name.trim(),
         description: description.trim() || undefined,
+        product_type: productType,
         category: Number(categoryId),
         hairstyle: hairstyleId ? Number(hairstyleId) : null,
         price: Number(price).toFixed(2),
@@ -357,7 +396,7 @@ export default function NewProductPage() {
       toast.success('Product created successfully.', {
         description: `${name} was added to your catalogue.`,
       });
-      router.push('/admin/products');
+      router.push(`/admin/products?product_type=${productType}`);
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : 'Something went wrong. Please try again.';
@@ -385,10 +424,10 @@ export default function NewProductPage() {
             <span className="text-orange-600 font-semibold">New Product</span>
           </div>
           <h1 className="mt-1 font-serif text-3xl font-normal tracking-tight text-slate-900 sm:text-4xl">
-            Add New Product
+            Add New {productType === 'clothing' ? 'Clothing Product' : 'Wig'}
           </h1>
           <p className="mt-1 text-xs text-slate-500">
-            Publish a luxury hairpiece with optional size and colour variants.
+            Add product details, images, pricing, and optional size or colour variants.
           </p>
         </div>
 
@@ -473,13 +512,36 @@ export default function NewProductPage() {
                 id="product-description"
                 rows={5}
                 className={cx(inputClass, 'resize-y leading-relaxed')}
-                placeholder="Describe the texture, density, cap fit, and what makes this luxury piece exceptional."
+                placeholder={
+                  productType === 'clothing'
+                    ? 'Describe the fabric, fit, care instructions, and other product details.'
+                    : 'Describe the texture, density, cap fit, and care instructions.'
+                }
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div>
+              <label className={labelClass} htmlFor="product-type">
+                Product Type <span className="text-red-500">*</span>
+              </label>
+              <select
+                id="product-type"
+                className={inputClass}
+                value={productType}
+                onChange={handleProductTypeChange}
+              >
+                <option value="wig">Wig</option>
+                <option value="clothing">Clothing</option>
+              </select>
+            </div>
+
+            <div
+              className={`grid grid-cols-1 gap-6 ${
+                productType === 'wig' ? 'sm:grid-cols-2' : 'sm:grid-cols-1'
+              }`}
+            >
               {/* Category */}
               <div>
                 <label className={labelClass} htmlFor="product-category">
@@ -506,7 +568,11 @@ export default function NewProductPage() {
                   <div className="mt-3">
                     <InlineAddPanel
                       label="Category"
-                      placeholder="e.g. HD Frontal Wigs, Bob Wigs…"
+                      placeholder={
+                        productType === 'clothing'
+                          ? 'e.g. Dresses, Tops, Sets…'
+                          : 'e.g. HD Frontal Wigs, Bob Wigs…'
+                      }
                       isCreating={addingCategory}
                       onConfirm={handleAddCategory}
                       onCancel={() => {
@@ -521,43 +587,44 @@ export default function NewProductPage() {
                 )}
               </div>
 
-              {/* Hairstyle */}
-              <div>
-                <label className={labelClass} htmlFor="product-hairstyle">
-                  Hairstyle / Texture
-                </label>
-                <select
-                  id="product-hairstyle"
-                  className={inputClass}
-                  value={showAddHairstyle ? ADD_NEW_VALUE : hairstyleId}
-                  onChange={handleHairstyleSelectChange}
-                  disabled={addingHairstyle}
-                >
-                  <option value="">— Select a texture —</option>
-                  <option value={ADD_NEW_VALUE} className="font-semibold text-orange-600">
-                    + Add missing texture…
-                  </option>
-                  {hairstyles.map((hs) => (
-                    <option key={hs.id} value={String(hs.id)}>
-                      {hs.name}
+              {productType === 'wig' && (
+                <div>
+                  <label className={labelClass} htmlFor="product-hairstyle">
+                    Hairstyle / Texture
+                  </label>
+                  <select
+                    id="product-hairstyle"
+                    className={inputClass}
+                    value={showAddHairstyle ? ADD_NEW_VALUE : hairstyleId}
+                    onChange={handleHairstyleSelectChange}
+                    disabled={addingHairstyle}
+                  >
+                    <option value="">— Select a texture —</option>
+                    <option value={ADD_NEW_VALUE} className="font-semibold text-orange-600">
+                      + Add missing texture…
                     </option>
-                  ))}
-                </select>
-                {showAddHairstyle && (
-                  <div className="mt-3">
-                    <InlineAddPanel
-                      label="Hairstyle"
-                      placeholder="e.g. Bone Straight, Kinky Curly…"
-                      isCreating={addingHairstyle}
-                      onConfirm={handleAddHairstyle}
-                      onCancel={() => {
-                        setShowAddHairstyle(false);
-                        setHairstyleId('');
-                      }}
-                    />
-                  </div>
-                )}
-              </div>
+                    {hairstyles.map((hs) => (
+                      <option key={hs.id} value={String(hs.id)}>
+                        {hs.name}
+                      </option>
+                    ))}
+                  </select>
+                  {showAddHairstyle && (
+                    <div className="mt-3">
+                      <InlineAddPanel
+                        label="Hairstyle"
+                        placeholder="e.g. Bone Straight, Kinky Curly…"
+                        isCreating={addingHairstyle}
+                        onConfirm={handleAddHairstyle}
+                        onCancel={() => {
+                          setShowAddHairstyle(false);
+                          setHairstyleId('');
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -1046,8 +1113,11 @@ export default function NewProductPage() {
               <dl className="divide-y divide-slate-100 text-xs">
                 {[
                   ['Product Name', name || '—'],
+                  ['Product Type', productType === 'clothing' ? 'Clothing' : 'Wig'],
                   ['Category', selectedCategory?.name || '—'],
-                  ['Texture / Style', selectedHairstyle?.name || '—'],
+                  ...(productType === 'wig'
+                    ? [['Texture / Style', selectedHairstyle?.name || '—']]
+                    : []),
                   ['Selling Price', formatKsh(previewPrice)],
                   [
                     'Price Before Discount',
@@ -1146,7 +1216,7 @@ export default function NewProductPage() {
           </button>
           <button
             type="button"
-            onClick={() => router.push('/admin/products')}
+            onClick={() => router.push(returnToProductList)}
             className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500 hover:text-slate-800 transition-colors"
           >
             Cancel

@@ -30,6 +30,7 @@ export function MobileTabBar() {
               ? pathname === '/'
               : item.to === '/shop'
               ? pathname === '/shop' || pathname.startsWith('/product/') || pathname.startsWith('/category/')
+                || pathname === '/shop/outfits'
               : pathname === item.to || pathname.startsWith(`${item.to}/`);
 
           return (

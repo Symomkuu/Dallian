@@ -6,7 +6,16 @@
  * token to store in JS — the browser handles that via cookies automatically.
  */
 
-import type { Product, Category, HairStyle, Review, BlogPost, BlogCategory, BlogStats } from '@/types';
+import type {
+  Product,
+  Category,
+  HairStyle,
+  ProductType,
+  Review,
+  BlogPost,
+  BlogCategory,
+  BlogStats,
+} from '@/types';
 
 export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
@@ -280,6 +289,7 @@ export interface DashboardCategory {
   id: number;
   name: string;
   slug: string;
+  product_type: ProductType;
   image_url: string;
   is_active: boolean;
   sort_order: number;
@@ -332,6 +342,7 @@ export interface DashboardProduct {
   id: number;
   name: string;
   slug: string;
+  product_type: ProductType;
   category: number;
   hairstyle: number | null;
   sku: string;
@@ -359,12 +370,16 @@ export interface CloudinarySignature {
 
 // --- Dashboard: catalog endpoints ---
 
-export function fetchDashboardCategories() {
-  return get<DashboardCategory[]>('/api/dashboard/categories/');
+export function fetchDashboardCategories(productType?: ProductType) {
+  const query = productType ? `?product_type=${encodeURIComponent(productType)}` : '';
+  return get<DashboardCategory[]>(`/api/dashboard/categories/${query}`);
 }
 
-export function createDashboardCategory(name: string) {
-  return post<DashboardCategory>('/api/dashboard/categories/', { name });
+export function createDashboardCategory(name: string, productType: ProductType) {
+  return post<DashboardCategory>('/api/dashboard/categories/', {
+    name,
+    product_type: productType,
+  });
 }
 
 export function fetchDashboardHairStyles() {
@@ -386,6 +401,7 @@ export function fetchDashboardProduct(id: number | string) {
 export function createDashboardProduct(payload: {
   name: string;
   description?: string;
+  product_type: ProductType;
   category: number;
   hairstyle?: number | null;
   sku?: string;
@@ -420,6 +436,7 @@ export function updateDashboardProduct(
   payload: {
     name?: string;
     description?: string;
+    product_type?: ProductType;
     category?: number;
     hairstyle?: number | null;
     sku?: string;
@@ -511,6 +528,7 @@ export interface StoreCategory {
   id: number;
   name: string;
   slug: string;
+  product_type: ProductType;
   image_url: string;
   seo_name?: string;
   seo_description?: string;
@@ -537,6 +555,7 @@ export interface StoreProductListItem {
   id: number;
   name: string;
   slug: string;
+  product_type: ProductType;
   category: StoreCategory;
   hairstyle: StoreHairStyle | null;
   price: string;
@@ -577,6 +596,7 @@ export interface PaginatedResponse<T> {
 }
 
 export interface FetchProductsParams {
+  product_type?: ProductType;
   category?: string;
   hairstyle?: string;
   min_price?: number;
@@ -709,6 +729,7 @@ export function formatProductFromBackend(
     id: String(item.id),
     slug: item.slug,
     name: item.name,
+    productType: item.product_type,
     category: (item.category?.name || item.category?.slug || 'Hair') as Category,
     categorySlug: item.category?.slug,
     style: (item.hairstyle?.name || '') as HairStyle,
@@ -741,6 +762,7 @@ export function formatProductFromBackend(
 
 export function fetchStoreProducts(params: FetchProductsParams = {}) {
   const query = new URLSearchParams();
+  if (params.product_type) query.set('product_type', params.product_type);
   if (params.category) query.set('category', params.category);
   if (params.hairstyle) query.set('hairstyle', params.hairstyle);
   if (params.min_price != null) query.set('min_price', String(params.min_price));
@@ -764,8 +786,10 @@ export function fetchStoreProductDetail(slug: string) {
   return get<StoreProductDetail>(`/api/store/products/${slug}/`);
 }
 
-export function fetchStoreCategories() {
-  return get<StoreCategory[]>('/api/store/categories/');
+export function fetchStoreCategories(productType: ProductType = 'wig') {
+  return get<StoreCategory[]>(
+    `/api/store/categories/?product_type=${encodeURIComponent(productType)}`
+  );
 }
 
 export function fetchStoreCategoryBySlug(slug: string) {

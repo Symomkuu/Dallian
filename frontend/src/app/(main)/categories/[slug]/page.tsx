@@ -123,6 +123,7 @@ async function getCategory(slug: string): Promise<StoreCategory | null> {
       id: 0,
       name: core.name,
       slug: core.slug,
+      product_type: 'wig',
       image_url: '/ee976c31-e0c9-4d59-a85f-bc2c81c58448.jpg',
       seo_name: `${core.name} Wigs Nairobi`,
       seo_description: '',
