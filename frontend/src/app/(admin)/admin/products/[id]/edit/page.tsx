@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
@@ -92,6 +92,10 @@ export default function EditProductPage() {
   const [sku, setSku] = useState('');
 
   const [categories, setCategories] = useState<DashboardCategory[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoryLoadError, setCategoryLoadError] = useState<string | null>(null);
+  const [categoryRetryCount, setCategoryRetryCount] = useState(0);
+  const productTypeGenerationRef = useRef(0);
   const [categoryId, setCategoryId] = useState('');
   const [showAddCategory, setShowAddCategory] = useState(false);
   const [addingCategory, setAddingCategory] = useState(false);
@@ -126,13 +130,23 @@ export default function EditProductPage() {
     let active = true;
     fetchDashboardCategories(productType)
       .then((loadedCategories) => {
-        if (active) setCategories(loadedCategories);
+        if (!active) return;
+        setCategories(loadedCategories);
+        setCategoryLoadError(null);
+        setCategoriesLoading(false);
       })
-      .catch(() => {});
+      .catch((error: unknown) => {
+        if (!active) return;
+        setCategories([]);
+        setCategoryLoadError(
+          error instanceof Error ? error.message : 'Unable to load categories.'
+        );
+        setCategoriesLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, [productType]);
+  }, [productType, categoryRetryCount]);
 
   useEffect(() => {
     fetchDashboardHairStyles()
@@ -145,12 +159,22 @@ export default function EditProductPage() {
     if (!productId) return;
     fetchDashboardProduct(productId)
       .then((product) => {
+        const nextProductType = product.product_type || 'wig';
+        productTypeGenerationRef.current += 1;
+        setCategories([]);
+        setCategoriesLoading(true);
+        setCategoryLoadError(null);
+        setCategoryRetryCount((count) => count + 1);
         setName(product.name || '');
         setDescription(product.description || '');
         setSku(product.sku || '');
-        setProductType(product.product_type || 'wig');
+        setProductType(nextProductType);
         setCategoryId(product.category ? String(product.category) : '');
-        setHairstyleId(product.hairstyle ? String(product.hairstyle) : '');
+        setHairstyleId(
+          nextProductType === 'wig' && product.hairstyle
+            ? String(product.hairstyle)
+            : ''
+        );
         setPrice(product.price || '');
         setCompareAtPrice(product.previous_price || '');
         setStock(String(product.stock_quantity ?? 0));
@@ -260,9 +284,12 @@ export default function EditProductPage() {
   };
 
   const handleAddCategory = useCallback(async (newName: string) => {
+    const requestGeneration = productTypeGenerationRef.current;
+    const requestProductType = productType;
     setAddingCategory(true);
     try {
-      const created = await createDashboardCategory(newName, productType);
+      const created = await createDashboardCategory(newName, requestProductType);
+      if (requestGeneration !== productTypeGenerationRef.current) return;
       setCategories((prev) => [...prev, created]);
       setCategoryId(String(created.id));
       setShowAddCategory(false);
@@ -283,26 +310,40 @@ export default function EditProductPage() {
 
   const handleProductTypeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const nextType = event.target.value as ProductType;
+    if (nextType === productType) return;
+    productTypeGenerationRef.current += 1;
     setProductType(nextType);
+    setCategories([]);
+    setCategoriesLoading(true);
+    setCategoryLoadError(null);
     setCategoryId('');
     setShowAddCategory(false);
-    if (nextType === 'clothing') {
-      setHairstyleId('');
-      setShowAddHairstyle(false);
-    }
+    setHairstyleId('');
+    setShowAddHairstyle(false);
   };
 
   const handleAddHairstyle = useCallback(async (newName: string) => {
+    const requestGeneration = productTypeGenerationRef.current;
     setAddingHairstyle(true);
     try {
       const created = await createDashboardHairStyle(newName);
+      if (requestGeneration !== productTypeGenerationRef.current || productType !== 'wig') {
+        return;
+      }
       setHairstyles((prev) => [...prev, created]);
       setHairstyleId(String(created.id));
       setShowAddHairstyle(false);
     } finally {
       setAddingHairstyle(false);
     }
-  }, []);
+  }, [productType]);
+
+  const retryCategoryLoad = () => {
+    setCategories([]);
+    setCategoriesLoading(true);
+    setCategoryLoadError(null);
+    setCategoryRetryCount((count) => count + 1);
+  };
 
   // ── Image Handling ────────────────────────────────────────────────────────
   const handleFiles = (fileList: FileList | null) => {
@@ -528,7 +569,7 @@ export default function EditProductPage() {
         description: description.trim() || undefined,
         product_type: productType,
         category: Number(categoryId),
-        hairstyle: hairstyleId ? Number(hairstyleId) : null,
+        hairstyle: productType === 'wig' && hairstyleId ? Number(hairstyleId) : null,
         sku: sku.trim() || undefined,
         price: Number(price).toFixed(2),
         previous_price: compareAtPrice ? Number(compareAtPrice).toFixed(2) : null,
@@ -782,9 +823,15 @@ export default function EditProductPage() {
                   className={inputClass}
                   value={showAddCategory ? ADD_NEW_VALUE : categoryId}
                   onChange={handleCategorySelectChange}
-                  disabled={addingCategory}
+                  disabled={addingCategory || categoriesLoading || Boolean(categoryLoadError)}
                 >
-                  <option value="">— Select a category —</option>
+                  <option value="">
+                    {categoriesLoading
+                      ? 'Loading categories…'
+                      : categoryLoadError
+                        ? 'Categories unavailable'
+                        : '— Select a category —'}
+                  </option>
                   <option value={ADD_NEW_VALUE} className="font-semibold text-orange-600">
                     + Add missing category…
                   </option>
@@ -794,6 +841,18 @@ export default function EditProductPage() {
                     </option>
                   ))}
                 </select>
+                {categoryLoadError && (
+                  <div className="mt-2 flex items-center justify-between gap-3 text-xs text-red-600" role="alert">
+                    <span>Could not load categories. {categoryLoadError}</span>
+                    <button
+                      type="button"
+                      onClick={retryCategoryLoad}
+                      className="shrink-0 font-semibold underline underline-offset-2"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
                 {showAddCategory && (
                   <div className="mt-3">
                     <InlineAddPanel

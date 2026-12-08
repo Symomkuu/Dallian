@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { toast } from 'sonner';
@@ -89,6 +89,10 @@ function NewProductForm() {
   const [sku, setSku] = useState('');
 
   const [categories, setCategories] = useState<DashboardCategory[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoryLoadError, setCategoryLoadError] = useState<string | null>(null);
+  const [categoryRetryCount, setCategoryRetryCount] = useState(0);
+  const productTypeGenerationRef = useRef(0);
   const [categoryId, setCategoryId] = useState('');
   const [showAddCategory, setShowAddCategory] = useState(false);
   const [addingCategory, setAddingCategory] = useState(false);
@@ -116,13 +120,16 @@ function NewProductForm() {
 
   const handleProductTypeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const nextType = event.target.value as ProductType;
+    if (nextType === productType) return;
+    productTypeGenerationRef.current += 1;
     setProductType(nextType);
+    setCategories([]);
+    setCategoriesLoading(true);
+    setCategoryLoadError(null);
     setCategoryId('');
     setShowAddCategory(false);
-    if (nextType === 'clothing') {
-      setHairstyleId('');
-      setShowAddHairstyle(false);
-    }
+    setHairstyleId('');
+    setShowAddHairstyle(false);
   };
 
   // ── Load categories & hairstyles from backend ────────────────────────────
@@ -130,13 +137,23 @@ function NewProductForm() {
     let active = true;
     fetchDashboardCategories(productType)
       .then((loadedCategories) => {
-        if (active) setCategories(loadedCategories);
+        if (!active) return;
+        setCategories(loadedCategories);
+        setCategoryLoadError(null);
+        setCategoriesLoading(false);
       })
-      .catch(() => {});
+      .catch((error: unknown) => {
+        if (!active) return;
+        setCategories([]);
+        setCategoryLoadError(
+          error instanceof Error ? error.message : 'Unable to load categories.'
+        );
+        setCategoriesLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, [productType]);
+  }, [productType, categoryRetryCount]);
 
   useEffect(() => {
     fetchDashboardHairStyles()
@@ -160,9 +177,12 @@ function NewProductForm() {
   };
 
   const handleAddCategory = useCallback(async (newName: string) => {
+    const requestGeneration = productTypeGenerationRef.current;
+    const requestProductType = productType;
     setAddingCategory(true);
     try {
-      const created = await createDashboardCategory(newName, productType);
+      const created = await createDashboardCategory(newName, requestProductType);
+      if (requestGeneration !== productTypeGenerationRef.current) return;
       setCategories((prev) => [...prev, created]);
       setCategoryId(String(created.id));
       setShowAddCategory(false);
@@ -182,16 +202,27 @@ function NewProductForm() {
   };
 
   const handleAddHairstyle = useCallback(async (newName: string) => {
+    const requestGeneration = productTypeGenerationRef.current;
     setAddingHairstyle(true);
     try {
       const created = await createDashboardHairStyle(newName);
+      if (requestGeneration !== productTypeGenerationRef.current || productType !== 'wig') {
+        return;
+      }
       setHairstyles((prev) => [...prev, created]);
       setHairstyleId(String(created.id));
       setShowAddHairstyle(false);
     } finally {
       setAddingHairstyle(false);
     }
-  }, []);
+  }, [productType]);
+
+  const retryCategoryLoad = () => {
+    setCategories([]);
+    setCategoriesLoading(true);
+    setCategoryLoadError(null);
+    setCategoryRetryCount((count) => count + 1);
+  };
 
   // ── Image handling ────────────────────────────────────────────────────────
   const handleFiles = (fileList: FileList | null) => {
@@ -364,7 +395,7 @@ function NewProductForm() {
         sku: sku.trim() || undefined,
         product_type: productType,
         category: Number(categoryId),
-        hairstyle: hairstyleId ? Number(hairstyleId) : null,
+        hairstyle: productType === 'wig' && hairstyleId ? Number(hairstyleId) : null,
         price: Number(price).toFixed(2),
         previous_price: compareAtPrice ? Number(compareAtPrice).toFixed(2) : null,
         stock_quantity: Number(stock) || 0,
@@ -568,9 +599,15 @@ function NewProductForm() {
                   className={inputClass}
                   value={showAddCategory ? ADD_NEW_VALUE : categoryId}
                   onChange={handleCategorySelectChange}
-                  disabled={addingCategory}
+                  disabled={addingCategory || categoriesLoading || Boolean(categoryLoadError)}
                 >
-                  <option value="">— Select a category —</option>
+                  <option value="">
+                    {categoriesLoading
+                      ? 'Loading categories…'
+                      : categoryLoadError
+                        ? 'Categories unavailable'
+                        : '— Select a category —'}
+                  </option>
                   <option value={ADD_NEW_VALUE} className="font-semibold text-orange-600">
                     + Add missing category…
                   </option>
@@ -580,6 +617,18 @@ function NewProductForm() {
                     </option>
                   ))}
                 </select>
+                {categoryLoadError && (
+                  <div className="mt-2 flex items-center justify-between gap-3 text-xs text-red-600" role="alert">
+                    <span>Could not load categories. {categoryLoadError}</span>
+                    <button
+                      type="button"
+                      onClick={retryCategoryLoad}
+                      className="shrink-0 font-semibold underline underline-offset-2"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
                 {showAddCategory && (
                   <div className="mt-3">
                     <InlineAddPanel

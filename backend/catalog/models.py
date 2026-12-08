@@ -6,6 +6,7 @@ This file only defines the data. The rules (slugs, primary images) are in servic
 from decimal import Decimal
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Avg, F, Q
@@ -73,6 +74,31 @@ class Category(SluggedModel):
                 name="unique_category_name_type_ci",
             ),
         ]
+
+    def clean(self):
+        super().clean()
+        if not self.pk:
+            return
+
+        original_type = (
+            type(self)
+            .objects.filter(pk=self.pk)
+            .values_list("product_type", flat=True)
+            .first()
+        )
+        if (
+            original_type is not None
+            and original_type != self.product_type
+            and self.products.exclude(product_type=self.product_type).exists()
+        ):
+            raise ValidationError(
+                {
+                    "product_type": (
+                        "A category with products cannot change type while those "
+                        "products use a different type."
+                    )
+                }
+            )
 
 
 class HairStyle(SluggedModel):
@@ -152,6 +178,13 @@ class Product(SluggedModel):
             models.Index(fields=["is_active", "hairstyle", "-created_at"], name="idx_product_hairstyle"),
             models.Index(fields=["is_active", "price"], name="idx_product_price"),
         ]
+
+    def clean(self):
+        super().clean()
+        if self.category_id and self.category.product_type != self.product_type:
+            raise ValidationError(
+                {"category": "Choose a category matching the product type."}
+            )
 
     @property
     def average_rating(self) -> float:

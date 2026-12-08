@@ -180,6 +180,25 @@ class CategoryAdminSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("id", "slug", "created_at", "updated_at")
 
+    def validate(self, attrs):
+        if self.instance is None:
+            return attrs
+
+        product_type = attrs.get("product_type", self.instance.product_type)
+        if (
+            product_type != self.instance.product_type
+            and self.instance.products.exclude(product_type=product_type).exists()
+        ):
+            raise serializers.ValidationError(
+                {
+                    "product_type": (
+                        "A category with products cannot change type while those "
+                        "products use a different type."
+                    )
+                }
+            )
+        return attrs
+
     def create(self, validated_data):
         """Assign the slug before creating."""
         category = Category(**validated_data)
