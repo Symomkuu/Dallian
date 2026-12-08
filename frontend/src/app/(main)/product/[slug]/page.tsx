@@ -6,7 +6,7 @@ import { brand } from '@/data/brand';
 import { jsonLd } from '@/utils/seo';
 
 const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL && process.env.NEXT_PUBLIC_SITE_URL.startsWith('http')
+  process.env.NEXT_PUBLIC_SITE_URL?.startsWith('http')
     ? process.env.NEXT_PUBLIC_SITE_URL
     : 'https://dallian.online'
 ).replace(/\/+$/, '');

@@ -232,7 +232,8 @@ class ProductModelTests(TestCase):
 
         self.assertIn("category", error.exception.message_dict)
 
-    def test_model_validation_accepts_matching_category_type(self):
+    @staticmethod
+    def test_model_validation_accepts_matching_category_type():
         category = make_category(product_type=ProductType.CLOTHING)
         product = Product(
             name="Summer Dress",
