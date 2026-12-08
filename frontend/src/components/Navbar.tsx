@@ -75,7 +75,7 @@ export function Navbar() {
 
       <header
         className={cx(
-          'sticky top-0 z-50 border-b bg-cream/95 backdrop-blur transition-[box-shadow,border-color] duration-300',
+          'sticky top-0 z-50 w-full border-b bg-cream/95 backdrop-blur-md transition-[box-shadow,border-color] duration-300',
           scrolled ? 'border-ink/10 shadow-card' : 'border-transparent'
         )}
       >
