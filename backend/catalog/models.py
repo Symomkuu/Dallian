@@ -12,6 +12,7 @@ from django.db import models
 from django.db.models import Avg, F, Q
 from django.db.models.functions import Lower
 
+
 SLUG_MAX_LENGTH = 255
 
 
