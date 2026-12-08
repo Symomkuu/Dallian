@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { ChevronLeftIcon, ChevronRightIcon, ExpandIcon, XIcon } from 'lucide-react';
 import { cx } from '../utils/format';
@@ -100,42 +101,49 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
       )}
 
       {fullscreen &&
-      <div className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/95 p-4">
-          <button
-          type="button"
-          onClick={() => setFullscreen(false)}
-          aria-label="Close fullscreen"
-          className="absolute right-5 top-5 p-2 text-cream/70 hover:text-cream">
-          
-            <XIcon width={24} height={24} />
-          </button>
-          <button
-          type="button"
-          onClick={() => setActive((i) => (i - 1 + images.length) % images.length)}
-          aria-label="Previous image"
-          className="absolute left-4 p-3 text-cream/70 hover:text-gold">
-          
-            <ChevronLeftIcon width={28} height={28} />
-          </button>
-          <Image
-            src={currentDisplayImage}
-            alt={`${name} — view ${active + 1}`}
-            width={1200}
-            height={1500}
-            className="max-h-[88vh] w-auto object-contain"
-            unoptimized
-          />
-        
-          <button
-          type="button"
-          onClick={() => setActive((i) => (i + 1) % images.length)}
-          aria-label="Next image"
-          className="absolute right-4 p-3 text-cream/70 hover:text-gold">
-          
-            <ChevronRightIcon width={28} height={28} />
-          </button>
-        </div>
-      }
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${name} image viewer`}
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/95 p-4"
+          >
+            <button
+              type="button"
+              onClick={() => setFullscreen(false)}
+              aria-label="Close fullscreen"
+              className="absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-[#8B3A2A] text-white shadow-lg transition-colors hover:bg-[#6f2e23] sm:right-6 sm:top-6"
+            >
+              <XIcon width={24} height={24} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setActive((i) => (i - 1 + images.length) % images.length)}
+              aria-label="Previous image"
+              className="absolute left-4 p-3 text-cream/70 hover:text-gold"
+            >
+              <ChevronLeftIcon width={28} height={28} />
+            </button>
+            <Image
+              src={currentDisplayImage}
+              alt={`${name} — view ${active + 1}`}
+              width={1200}
+              height={1500}
+              className="max-h-[88vh] w-auto object-contain"
+              unoptimized
+            />
+            <button
+              type="button"
+              onClick={() => setActive((i) => (i + 1) % images.length)}
+              aria-label="Next image"
+              className="absolute right-4 p-3 text-cream/70 hover:text-gold"
+            >
+              <ChevronRightIcon width={28} height={28} />
+            </button>
+          </div>,
+          document.body
+        )}
     </div>);
 
 }
