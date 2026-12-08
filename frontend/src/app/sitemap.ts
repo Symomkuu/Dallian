@@ -129,6 +129,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${siteUrl}/`, changeFrequency: 'weekly', priority: 1.0 },
     { url: `${siteUrl}/shop`, changeFrequency: 'daily', priority: 0.95 },
+    { url: `${siteUrl}/shop/outfits`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${siteUrl}/services`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${siteUrl}/categories`, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${siteUrl}/brands`, changeFrequency: 'weekly', priority: 0.85 },

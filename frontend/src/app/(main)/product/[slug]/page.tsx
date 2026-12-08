@@ -3,6 +3,13 @@ import type { Metadata } from 'next';
 import { ProductDetailClient } from '@/components/ProductDetailClient';
 import { API_BASE_URL, formatProductFromBackend, type StoreProductDetail } from '@/utils/api';
 import { brand } from '@/data/brand';
+import { jsonLd } from '@/utils/seo';
+
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL?.startsWith('http')
+    ? process.env.NEXT_PUBLIC_SITE_URL
+    : 'https://dallian.online'
+).replace(/\/+$/, '');
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -27,34 +34,36 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!product) {
     return {
-      title: 'Wigs in Nairobi | Dallian Luxe Hair',
-      description: 'Shop lace front wigs, bob wigs and human hair wigs at Dallian Luxe Hair, Nairobi. Delivery across Kenya.',
+      title: { absolute: `Product | ${brand.name}` },
+      description: `Explore products from ${brand.name}, with delivery across Kenya.`,
     };
   }
 
-  const title = `${product.name} | Dallian Luxe Hair Nairobi`;
+  const title = `${product.name} | ${brand.name} Nairobi`;
+  const productTypeLabel = product.productType === 'clothing' ? 'clothing' : 'wig';
   const description = product.description
     ? product.description.length > 155
       ? `${product.description.slice(0, 155).trim()}...`
       : product.description
-    : `Shop ${product.name} at Dallian Luxe Hair Nairobi.`;
+    : `Shop ${product.name} ${productTypeLabel} at Dallian Luxe Hair Nairobi.`;
 
   const primaryImage = product.images?.[0]
     ? product.images[0].startsWith('http')
       ? product.images[0]
-      : `https://dallian.online${product.images[0]}`
-    : 'https://dallian.online/logo.png';
+      : `${siteUrl}${product.images[0]}`
+    : `${siteUrl}/logo.png`;
+  const canonicalUrl = `${siteUrl}/product/${slug}`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: {
-      canonical: `https://dallian.online/product/${slug}`,
+      canonical: canonicalUrl,
     },
     openGraph: {
       title,
       description,
-      url: `https://dallian.online/product/${slug}`,
+      url: canonicalUrl,
       siteName: brand.name,
       images: [
         {
@@ -78,35 +87,44 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ProductPage({ params }: PageProps) {
   const { slug } = await params;
   const product = await getProduct(slug);
+  const productTypeLabel = product?.productType === 'clothing' ? 'clothing' : 'wig';
+  const productUrl = `${siteUrl}/product/${slug}`;
+  const defaultPrice =
+    product?.sizes?.[0]?.price ??
+    product?.colors?.[0]?.price ??
+    product?.price;
 
   const productSchema = product
     ? {
         '@context': 'https://schema.org',
         '@type': 'Product',
+        '@id': `${productUrl}#product`,
+        url: productUrl,
         name: product.name,
         image: product.images.map((img) =>
-          img.startsWith('http') ? img : `https://dallian.online${img}`
+          img.startsWith('http') ? img : `${siteUrl}${img}`
         ),
-        description: product.description || `${product.name} wig by Dallian Luxe Hair, Nairobi.`,
-        sku: product.id,
+        description:
+          product.description ||
+          `${product.name} ${productTypeLabel} by Dallian Luxe Hair, Nairobi.`,
+        ...(product.sku ? { sku: product.sku } : {}),
+        category: product.category,
         brand: {
           '@type': 'Brand',
-          name: 'Dallian Luxe Hair',
+          name: brand.name,
         },
         offers: {
           '@type': 'Offer',
-          url: `https://dallian.online/product/${slug}`,
+          url: productUrl,
           priceCurrency: 'KES',
-          price: product.price,
-          priceValidUntil: '2028-12-31',
+          price: defaultPrice,
           itemCondition: 'https://schema.org/NewCondition',
           availability:
             product.availability === 'out-of-stock'
               ? 'https://schema.org/OutOfStock'
               : 'https://schema.org/InStock',
           seller: {
-            '@type': 'Organization',
-            name: 'Dallian Luxe Hair',
+            '@id': `${siteUrl}/#organization`,
           },
         },
         ...(product.rating > 0 && product.reviewCount > 0
@@ -121,7 +139,8 @@ export default async function ProductPage({ params }: PageProps) {
       }
     : null;
 
-  const breadcrumbSchema = {
+  const breadcrumbSchema = product
+    ? {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
@@ -129,22 +148,26 @@ export default async function ProductPage({ params }: PageProps) {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://dallian.online',
+        item: siteUrl,
       },
       {
         '@type': 'ListItem',
         position: 2,
-        name: 'Shop',
-        item: 'https://dallian.online/shop',
+        name: product?.productType === 'clothing' ? 'Shop Outfits' : 'Shop Wigs',
+        item:
+          product?.productType === 'clothing'
+            ? `${siteUrl}/shop/outfits`
+            : `${siteUrl}/shop`,
       },
       {
         '@type': 'ListItem',
         position: 3,
         name: product?.name || 'Product',
-        item: `https://dallian.online/product/${slug}`,
+        item: productUrl,
       },
     ],
-  };
+  }
+    : null;
 
   return (
     <>
@@ -153,15 +176,14 @@ export default async function ProductPage({ params }: PageProps) {
           type="application/ld+json"
           key="product-jsonld"
         >
-          {JSON.stringify(productSchema)}
+          {jsonLd(productSchema)}
         </script>
       )}
-      <script
-        type="application/ld+json"
-        key="product-breadcrumb-jsonld"
-      >
-        {JSON.stringify(breadcrumbSchema)}
-      </script>
+      {breadcrumbSchema && (
+        <script type="application/ld+json" key="product-breadcrumb-jsonld">
+          {jsonLd(breadcrumbSchema)}
+        </script>
+      )}
 
       <Suspense
         fallback={

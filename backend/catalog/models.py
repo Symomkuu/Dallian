@@ -6,6 +6,7 @@ This file only defines the data. The rules (slugs, primary images) are in servic
 from decimal import Decimal
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Avg, F, Q
@@ -40,9 +41,19 @@ class SluggedModel(TimeStampedModel):
         return str(self.name)
 
 
-class Category(SluggedModel):
-    """A group of products, such as Lace Front or Bob."""
+class ProductType(models.TextChoices):
+    WIG = "wig", "Wigs"
+    CLOTHING = "clothing", "Clothing"
 
+
+class Category(SluggedModel):
+    """A group of products belonging to one product type."""
+
+    product_type = models.CharField(
+        max_length=20,
+        choices=ProductType.choices,
+        default=ProductType.WIG,
+    )
     image_url = models.URLField(max_length=500, blank=True)
     seo_name = models.CharField(
         max_length=255, blank=True, help_text="Title shown to search engines."
@@ -57,9 +68,37 @@ class Category(SluggedModel):
         verbose_name_plural = "categories"
         ordering = ["sort_order", "name"]
         constraints = [
-            # "Lace Front" and "lace front" count as the same name
-            models.UniqueConstraint(Lower("name"), name="unique_category_name_ci"),
+            models.UniqueConstraint(
+                Lower("name"),
+                "product_type",
+                name="unique_category_name_type_ci",
+            ),
         ]
+
+    def clean(self):
+        super().clean()
+        if not self.pk:
+            return
+
+        original_type = (
+            type(self)
+            .objects.filter(pk=self.pk)
+            .values_list("product_type", flat=True)
+            .first()
+        )
+        if (
+            original_type is not None
+            and original_type != self.product_type
+            and self.products.exclude(product_type=self.product_type).exists()
+        ):
+            raise ValidationError(
+                {
+                    "product_type": (
+                        "A category with products cannot change type while those "
+                        "products use a different type."
+                    )
+                }
+            )
 
 
 class HairStyle(SluggedModel):
@@ -83,8 +122,13 @@ class HairStyle(SluggedModel):
 
 
 class Product(SluggedModel):
-    """A wig listed in the shop. Each colour is its own product for now."""
+    """A product listed in the shop."""
 
+    product_type = models.CharField(
+        max_length=20,
+        choices=ProductType.choices,
+        default=ProductType.WIG,
+    )
     category = models.ForeignKey(
         Category, on_delete=models.PROTECT, related_name="products"
     )
@@ -134,6 +178,13 @@ class Product(SluggedModel):
             models.Index(fields=["is_active", "hairstyle", "-created_at"], name="idx_product_hairstyle"),
             models.Index(fields=["is_active", "price"], name="idx_product_price"),
         ]
+
+    def clean(self):
+        super().clean()
+        if self.category_id and self.category.product_type != self.product_type:
+            raise ValidationError(
+                {"category": "Choose a category matching the product type."}
+            )
 
     @property
     def average_rating(self) -> float:

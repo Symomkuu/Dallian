@@ -15,6 +15,8 @@ import {
 
 import { brand } from '@/data/brand';
 import { useStore } from '@/contexts/StoreContext';
+import type { ProductType } from '@/types';
+import { fetchStoreProductDetail } from '@/utils/api';
 import { cx } from '@/utils/format';
 import { Logo } from './Logo';
 import { SearchOverlay } from './SearchOverlay';
@@ -23,7 +25,8 @@ const emptySubscribe = () => () => {};
 
 const navLinks = [
   { label: 'Home', to: '/' },
-  { label: 'Shop', to: '/shop' },
+  { label: 'Shop Wigs', to: '/shop' },
+  { label: 'Shop Outfits', to: '/shop/outfits' },
   { label: 'Services', to: '/services' },
   { label: 'Latest News', to: '/news' },
   { label: 'About Us', to: '/about' },
@@ -38,16 +41,58 @@ export function Navbar() {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   const pathname = usePathname();
+  const productSlug = pathname.startsWith('/product/')
+    ? decodeURIComponent(pathname.slice('/product/'.length))
+    : null;
+  const [productTypeLookup, setProductTypeLookup] = useState<{
+    slug: string;
+    type: ProductType;
+  } | null>(null);
+  const activeProductType =
+    productSlug && productTypeLookup?.slug === productSlug
+      ? productTypeLookup.type
+      : null;
 
   const isLinkActive = (to: string) => {
     if (to === '/') {
       return pathname === '/';
     }
     if (to === '/shop') {
-      return pathname === '/shop' || pathname.startsWith('/product/') || pathname.startsWith('/category/');
+      return (
+        pathname === '/shop' ||
+        pathname.startsWith('/category/') ||
+        (Boolean(productSlug) && activeProductType === 'wig')
+      );
+    }
+    if (to === '/shop/outfits') {
+      return (
+        pathname === '/shop/outfits' ||
+        (Boolean(productSlug) && activeProductType === 'clothing')
+      );
     }
     return pathname === to || pathname.startsWith(`${to}/`);
   };
+
+  useEffect(() => {
+    if (!productSlug) return;
+    let active = true;
+
+    fetchStoreProductDetail(productSlug)
+      .then((product) => {
+        if (active) {
+          setProductTypeLookup({ slug: productSlug, type: product.product_type });
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          console.error('Could not determine product type for navigation.', error);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [productSlug]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);

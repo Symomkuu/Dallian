@@ -178,11 +178,19 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
   useEffect(() => {
     if (!product) return;
     let isMounted = true;
+    const productType = product.productType ?? 'wig';
 
     const fetchCategoryProducts = product.categorySlug
-      ? fetchStoreProducts({ category: product.categorySlug, page_size: 16 }).catch(() => null)
+      ? fetchStoreProducts({
+          product_type: productType,
+          category: product.categorySlug,
+          page_size: 16,
+        }).catch(() => null)
       : Promise.resolve(null);
-    const fetchGeneralProducts = fetchStoreProducts({ page_size: 36 }).catch(() => null);
+    const fetchGeneralProducts = fetchStoreProducts({
+      product_type: productType,
+      page_size: 36,
+    }).catch(() => null);
 
     Promise.all([fetchCategoryProducts, fetchGeneralProducts]).then(([catRes, genRes]) => {
       if (!isMounted) return;
@@ -212,7 +220,14 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
       isMounted = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [product?.id, product?.category, product?.categorySlug, product?.style, product?.price]);
+  }, [
+    product?.id,
+    product?.productType,
+    product?.category,
+    product?.categorySlug,
+    product?.style,
+    product?.price,
+  ]);
 
   const selectedSizeObj = useMemo(() => {
     return product?.sizes?.find((s) => s.name === size);
@@ -271,6 +286,8 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
   }
 
   const soldOut = product.availability === 'out-of-stock';
+  const productShopPath =
+    product.productType === 'clothing' ? '/shop/outfits' : '/shop';
 
   return (
     <>
@@ -280,14 +297,14 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
             Home
           </Link>
           <span>/</span>
-          <Link to="/shop" className="hover:text-ink transition-colors">
-            Shop
+          <Link to={productShopPath} className="hover:text-ink transition-colors">
+            {productShopPath === '/shop/outfits' ? 'Shop Outfits' : 'Shop Wigs'}
           </Link>
           {product.category && (
             <>
               <span>/</span>
               <Link
-                to={`/shop?category=${product.categorySlug || product.category.toLowerCase().replace(/\s+/g, '-')}`}
+                to={`${productShopPath}?category=${product.categorySlug || product.category.toLowerCase().replace(/\s+/g, '-')}`}
                 className="hover:text-ink transition-colors"
               >
                 {product.category}
@@ -313,7 +330,7 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
         <div>
           {product.category && (
             <Link
-              to={`/shop?category=${product.categorySlug || product.category.toLowerCase().replace(/\s+/g, '-')}`}
+              to={`${productShopPath}?category=${product.categorySlug || product.category.toLowerCase().replace(/\s+/g, '-')}`}
               className="label-luxe inline-block text-chestnut hover:text-[#C89D34] transition-colors"
             >
               {product.category}

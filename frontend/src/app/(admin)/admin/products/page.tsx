@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { EyeIcon, EyeOffIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon } from 'lucide-react';
 import { cx, formatKsh } from '@/utils/format';
 import { toast } from 'sonner';
+import type { ProductType } from '@/types';
 import {
   fetchDashboardProducts,
   updateDashboardProduct,
@@ -32,6 +34,19 @@ function stockLabel(status: ReturnType<typeof stockStatus>) {
 }
 
 export default function AdminProductsPage() {
+  return (
+    <Suspense fallback={<div className="space-y-6" />}>
+      <AdminProductsContent />
+    </Suspense>
+  );
+}
+
+function AdminProductsContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const typeParam = searchParams.get('product_type');
+  const productTypeFilter: 'all' | ProductType =
+    typeParam === 'wig' || typeParam === 'clothing' ? typeParam : 'all';
   const [products, setProducts] = useState<DashboardProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -48,6 +63,19 @@ export default function AdminProductsPage() {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
+
+  const handleProductTypeFilterChange = (value: 'all' | ProductType) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value === 'all') {
+      params.delete('product_type');
+    } else {
+      params.set('product_type', value);
+    }
+    const query = params.toString();
+    router.replace(query ? `/admin/products?${query}` : '/admin/products', {
+      scroll: false,
+    });
+  };
 
   const handleToggleActive = async (product: DashboardProduct) => {
     setTogglingId(product.id);
@@ -116,13 +144,15 @@ export default function AdminProductsPage() {
     return products.filter((p) => {
       const matchesSearch = p.name.toLowerCase().includes(search.trim().toLowerCase());
       const status = stockStatus(p);
+      const matchesProductType =
+        productTypeFilter === 'all' || p.product_type === productTypeFilter;
       let matchesStatus = true;
       if (statusFilter === 'active') matchesStatus = Boolean(p.is_active);
       else if (statusFilter === 'inactive') matchesStatus = !p.is_active;
       else if (statusFilter !== 'all') matchesStatus = status === statusFilter;
-      return matchesSearch && matchesStatus;
+      return matchesSearch && matchesStatus && matchesProductType;
     });
-  }, [products, search, statusFilter]);
+  }, [products, search, statusFilter, productTypeFilter]);
 
   return (
     <div className="space-y-6">
@@ -134,7 +164,11 @@ export default function AdminProductsPage() {
           </h1>
         </div>
         <Link
-          href="/admin/products/new"
+          href={
+            productTypeFilter === 'all'
+              ? '/admin/products/new'
+              : `/admin/products/new?product_type=${productTypeFilter}`
+          }
           className="flex items-center justify-center gap-2 bg-black px-5 py-2.5 text-xs tracking-widest text-white uppercase transition-colors duration-200 hover:bg-neutral-800"
         >
           <PlusIcon width={15} height={15} />
@@ -159,6 +193,19 @@ export default function AdminProductsPage() {
           />
         </div>
         <select
+          aria-label="Filter by product type"
+          value={productTypeFilter}
+          onChange={(e) =>
+            handleProductTypeFilterChange(e.target.value as 'all' | ProductType)
+          }
+          className="border border-ink/15 bg-white px-3 py-2.5 text-sm text-ink focus:border-chestnut focus:outline-none"
+        >
+          <option value="all">All Types</option>
+          <option value="wig">Wigs</option>
+          <option value="clothing">Clothing</option>
+        </select>
+        <select
+          aria-label="Filter by product status"
           value={statusFilter}
           onChange={(e) =>
             setStatusFilter(e.target.value as typeof statusFilter)

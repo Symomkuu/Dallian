@@ -13,7 +13,8 @@ const columns = [
       { label: 'Explore Categories', to: '/categories' },
       { label: 'Vietnamese Human Hair', to: '/categories/vietnamese-human-hair' },
       { label: 'Japanese Futura Unit', to: '/categories/japanese-futura-unit' },
-      { label: 'All Wigs', to: '/shop' },
+      { label: 'Shop Wigs', to: '/shop' },
+      { label: 'Shop Outfits', to: '/shop/outfits' },
     ],
   },
   {
