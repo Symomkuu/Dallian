@@ -265,7 +265,7 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
       <div className="mx-auto max-w-page px-5 py-20 sm:px-8">
         <div className="animate-pulse space-y-6">
           <div className="h-8 w-1/3 rounded bg-ink/10" />
-          <div className="h-72 w-full rounded-lg bg-ink/5" />
+          <div className="h-72 w-full rounded-2xl bg-ink/5" />
         </div>
       </div>
     );

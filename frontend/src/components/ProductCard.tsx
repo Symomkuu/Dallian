@@ -51,9 +51,9 @@ export function ProductCard({ product, onQuickView, layout = 'grid' }: ProductCa
   };
 
   return (
-    <article className="group flex h-full flex-col border border-stone-200 bg-white p-2.5 sm:p-4 transition-all duration-300 hover:shadow-md">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white p-2.5 transition-all duration-300 hover:shadow-md sm:p-4">
       {/* Image Container */}
-      <div className="relative overflow-hidden bg-stone-100">
+      <div className="relative overflow-hidden rounded-xl bg-stone-100">
         <Link to={`/product/${product.slug}`} aria-label={product.name} className="block">
           <Image
             src={displayedImage}
@@ -204,7 +204,7 @@ export function ProductCard({ product, onQuickView, layout = 'grid' }: ProductCa
               type="button"
               disabled={soldOut}
               onClick={handleAddToCart}
-              className="mt-3 sm:mt-4 flex w-full items-center justify-center gap-1.5 sm:gap-2 border border-black bg-white py-2 sm:py-3 text-[10px] sm:text-xs font-semibold uppercase tracking-wider sm:tracking-widest text-black transition-all hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:border-stone-200 disabled:text-stone-300 disabled:hover:bg-transparent"
+              className="mt-3 sm:mt-4 flex w-full items-center justify-center gap-1.5 sm:gap-2 rounded-xl border border-black bg-white py-2 sm:py-3 text-[10px] sm:text-xs font-semibold uppercase tracking-wider sm:tracking-widest text-black transition-all hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:border-stone-200 disabled:text-stone-300 disabled:hover:bg-transparent"
             >
               <ShoppingBagIcon width={13} height={13} className="shrink-0" />
               <span>{soldOut ? 'Notify Me' : 'Add To Cart'}</span>

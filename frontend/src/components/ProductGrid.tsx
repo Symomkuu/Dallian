@@ -24,7 +24,7 @@ export function ProductGrid({ products, columns = 4, loading }: ProductGridProps
         )}>
         
         {Array.from({ length: columns === 4 ? 8 : 6 }).map((_, index) =>
-        <div key={index} className="border border-ink/10 bg-white p-0">
+        <div key={index} className="overflow-hidden rounded-2xl border border-ink/10 bg-white p-0">
             <div className="skeleton aspect-[4/5] w-full" />
             <div className="space-y-3 p-5">
               <div className="skeleton h-2.5 w-20" />
