@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 
 import { brand, imagery } from '@/data/brand';
-import { categoryMeta } from '@/data/products';
 import type { Product } from '@/types';
 import { reviews } from '@/data/content';
 import {
@@ -20,7 +19,6 @@ import {
 } from '@/utils/api';
 
 import { Hero } from '@/components/Hero';
-import { CategoryCard } from '@/components/CategoryCard';
 import { ProductGrid } from '@/components/ProductGrid';
 import { SectionHeading } from '@/components/SectionHeading';
 import { ReviewCard } from '@/components/ReviewCard';
@@ -91,79 +89,6 @@ export function HomePageClient() {
     <>
       <Hero />
 
-      {/* SHOP BY CATEGORY SECTION */}
-      <section
-        aria-labelledby="categories-heading"
-        className="w-full bg-[#FAF7F2] py-10 sm:py-16 lg:py-20"
-      >
-        <div className="mx-auto max-w-page px-4 sm:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.6, ease: 'easeOut' }}
-              className="max-w-2xl"
-            >
-              <p className="text-[10px] font-semibold tracking-[0.25em] uppercase text-[#C89D34] sm:text-[11px]">
-                Shop by Category
-              </p>
-              <h2
-                id="categories-heading"
-                className="mt-2 font-serif text-2xl font-normal leading-tight text-ink sm:mt-3 sm:text-4xl lg:text-5xl"
-              >
-                Two ranges, one standard of finish
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-ink/70 sm:mt-4 sm:text-base">
-                Choose the range that suits how you wear your hair — real human hair you can style freely, or Japanese Futura wigs that hold their shape with almost no effort.
-              </p>
-            </motion.div>
-
-            <Link
-              href="/categories"
-              className="group inline-flex shrink-0 items-center gap-1.5 border-b border-[#C89D34] pb-1 text-[11px] font-semibold tracking-[0.2em] uppercase text-ink transition-colors duration-200 hover:text-chestnut"
-            >
-              <span>Explore Categories</span>
-              <ArrowRightIcon width={13} height={13} className="transition-transform duration-200 group-hover:translate-x-1" />
-            </Link>
-          </div>
-
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-6">
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
-            >
-              <CategoryCard
-                eyebrow="Range 01"
-                title={categoryMeta['japanese-futura-unit']?.label || 'Japanese Futura Unit'}
-                body={categoryMeta['japanese-futura-unit']?.blurb || categoryMeta.futura.blurb}
-                cta={categoryMeta['japanese-futura-unit']?.cta || 'SHOP FUTURA'}
-                to="/categories/japanese-futura-unit"
-                image={categoryMeta.futura.image}
-              />
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }}
-            >
-              <CategoryCard
-                eyebrow="Range 02"
-                title="Vietnamese Human Hair"
-                body={categoryMeta['vietnamese-human-hair']?.blurb || categoryMeta['human-hair'].blurb}
-                cta={categoryMeta['vietnamese-human-hair']?.cta || 'SHOP HUMAN HAIR'}
-                to="/categories/vietnamese-human-hair"
-                image={categoryMeta['human-hair'].image}
-              />
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
       {/* FEATURED PRODUCTS SECTION */}
       <section
         aria-labelledby="featured-heading"
@@ -185,7 +110,7 @@ export function HomePageClient() {
                 id="featured-heading"
                 className="mt-2 font-serif text-2xl font-normal leading-tight text-ink sm:mt-3 sm:text-4xl lg:text-5xl"
               >
-                Discover Featured Products
+                Find Your Next Favourite
               </h2>
             </div>
           </motion.div>
