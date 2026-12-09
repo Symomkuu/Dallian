@@ -12,6 +12,8 @@ export interface AcademyModule {
 export interface AcademyProgram {
   slug: string;
   title: string;
+  price: number;
+  duration: string;
   shortDescription: string;
   description: string;
   enrollmentLabel: string;
@@ -20,6 +22,16 @@ export interface AcademyProgram {
   outcomes: string[];
   faqs: AcademyFaq[];
 }
+
+export const academyBundle = {
+  slug: 'both-courses',
+  title: 'Wig Training + Hair Extension Training',
+  price: 60000,
+  duration: '1 month',
+};
+
+export const formatAcademyPrice = (amount: number) =>
+  `KES ${amount.toLocaleString('en-KE')}`;
 
 export const academyHighlights = [
   'Hands-on practical training',
@@ -52,6 +64,8 @@ export const academyPrograms: AcademyProgram[] = [
   {
     slug: 'wig-training',
     title: 'Wig Training',
+    price: 30000,
+    duration: '3 weeks',
     shortDescription:
       'From flawless installs to full restorations, master the skills a wig artist needs.',
     description:
@@ -115,54 +129,48 @@ export const academyPrograms: AcademyProgram[] = [
       {
         question: 'Are the training kit and course dates included?',
         answer:
-          'The team will confirm the kit, schedule, duration and fees for the current intake before you enrol.',
+          'Wig Training costs KES 30,000 and runs for 3 weeks. Both courses together cost KES 60,000 for 1 month. Ask the team to confirm the current schedule and training-kit details.',
       },
     ],
   },
   {
     slug: 'hair-extension-training',
     title: 'Hair Extension Training',
+    price: 50000,
+    duration: '10 days',
     shortDescription:
-      'Learn extension methods in four families, from bonded techniques to clip-in and halo.',
+      'Build practical skills in I-Tip, K-Tip and Nano-Link extension techniques.',
     description:
-      'Explore bonded, tape-in, weft and removable methods with Hair Extension Training at Dallian Luxe Hair Academy in Nairobi. Learn application and aftercare, with enquiries welcome from across Kenya.',
+      'Learn I-Tip, K-Tip and Nano-Link extension techniques with Hair Extension Training at Dallian Luxe Hair Academy in Nairobi. Build practical application and aftercare skills, with enquiries welcome from across Kenya.',
     enrollmentLabel: 'Enroll in Extension Training',
     highlights: [
-      'Bonded & fusion methods',
-      'Tape & ring methods',
-      'Weft & weave methods',
-      'Clip & halo methods',
-      'Consultation & aftercare',
+      'I-Tip extensions',
+      'K-Tip extensions',
+      'Nano-Link extensions',
     ],
     modules: [
       {
-        title: 'Bonded & Fusion',
+        title: 'I-Tip Extensions',
         description:
-          'Compare bonded options and practise the application principles for different attachment types.',
-        topics: ['V-tip', 'Flat-tip', 'I-tip', 'K-tip', 'Nano-link'],
+          'Learn the I-Tip extension method, with attention to application and a neat finish.',
+        topics: ['I-Tip method', 'Application practice', 'Maintenance and aftercare'],
       },
       {
-        title: 'Tape & Ring',
+        title: 'K-Tip Extensions',
         description:
-          'Learn sectioning, placement and maintenance considerations across tape and ring methods.',
-        topics: ['Tape-in', 'Micro-ring', 'Invisible bead'],
+          'Build practical familiarity with K-Tip extensions and their application.',
+        topics: ['K-Tip method', 'Application practice', 'Maintenance and aftercare'],
       },
       {
-        title: 'Weft & Weave',
+        title: 'Nano-Link Extensions',
         description:
-          'Explore weft-based techniques and ways to create a comfortable, balanced result.',
-        topics: ['Weft', 'Beaded row', 'Crochet', 'V-light'],
-      },
-      {
-        title: 'Clip & Halo',
-        description:
-          'Practise removable extension options and client guidance for at-home use.',
-        topics: ['Clip-in', 'Flip-in', 'Halo'],
+          'Learn Nano-Link extensions through guided practical application and care.',
+        topics: ['Nano-Link method', 'Application practice', 'Maintenance and aftercare'],
       },
     ],
     outcomes: [
-      'Identify the main extension method families and their applications.',
-      'Prepare sections and apply methods with attention to placement.',
+      'Recognise I-Tip, K-Tip and Nano-Link extension methods.',
+      'Practise application with attention to neat placement.',
       'Discuss maintenance and aftercare with clients.',
       'Build a foundation for offering extension services professionally.',
     ],
@@ -170,7 +178,7 @@ export const academyPrograms: AcademyProgram[] = [
       {
         question: 'Which extension methods will I learn?',
         answer:
-          'The programme introduces Bonded & Fusion, Tape & Ring, Weft & Weave, and Clip & Halo methods. The listed techniques include V-tip, tape-in, beaded row, clip-in and halo.',
+          'The programme focuses on I-Tip extensions, K-Tip extensions and Nano-Link extensions.',
       },
       {
         question: 'How do I choose the right method for a client?',
@@ -185,7 +193,7 @@ export const academyPrograms: AcademyProgram[] = [
       {
         question: 'What are the schedule and fees?',
         answer:
-          'Schedule, duration and fees are confirmed for each intake. Submit the enrolment form and the team will share the current details.',
+          'Hair Extension Training costs KES 50,000 and runs for 10 days. Both courses together cost KES 60,000 for 1 month. Submit the enrolment form to confirm the current schedule and training-kit details.',
       },
     ],
   },
@@ -200,7 +208,7 @@ export const academyFaqs: AcademyFaq[] = [
   {
     question: 'How long are the programmes and what do they cost?',
     answer:
-      'Duration and fees are confirmed for each intake. Enquire through the form and we will share the current programme details.',
+      'Wig Training costs KES 30,000 for 3 weeks. Hair Extension Training costs KES 50,000 for 10 days. Both courses together cost KES 60,000 for 1 month. Enquire for the current schedule.',
   },
   {
     question: 'What is included in a training kit?',
@@ -216,29 +224,6 @@ export const academyFaqs: AcademyFaq[] = [
     question: 'Will I receive a certificate?',
     answer:
       'The Academy awards a Dallian Luxe Hair Academy certificate. Ask the team about the completion requirements for your chosen programme.',
-  },
-];
-
-export const extensionMethodFamilies = [
-  {
-    title: 'Bonded & Fusion',
-    description: 'Keratin and link-based methods for a lasting, seamless result.',
-    methods: 'V-tip, flat-tip, I-tip, K-tip and nano-link',
-  },
-  {
-    title: 'Tape & Ring',
-    description: 'Quick, flat and gentle methods with discreet placement.',
-    methods: 'Tape-in, micro-ring and invisible bead',
-  },
-  {
-    title: 'Weft & Weave',
-    description: 'Sewn, beaded and crochet techniques for full-looking volume.',
-    methods: 'Weft, beaded row, crochet and V-light',
-  },
-  {
-    title: 'Clip & Halo',
-    description: 'Removable, damage-conscious options for flexible styling.',
-    methods: 'Clip-in, flip-in and halo',
   },
 ];
 

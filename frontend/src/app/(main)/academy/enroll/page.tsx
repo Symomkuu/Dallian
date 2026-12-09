@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { AcademyEnrollmentForm } from '@/components/academy/AcademyEnrollmentForm';
-import { academyPrograms } from '@/data/academy';
+import { academyBundle, academyPrograms } from '@/data/academy';
 
 interface AcademyEnrollmentPageProps {
   searchParams: Promise<{ program?: string | string[] }>;
@@ -21,7 +21,8 @@ export default async function AcademyEnrollmentPage({
   const { program: requestedProgram } = await searchParams;
   const initialProgram =
     typeof requestedProgram === 'string' &&
-    academyPrograms.some((item) => item.slug === requestedProgram)
+    (requestedProgram === academyBundle.slug ||
+      academyPrograms.some((item) => item.slug === requestedProgram))
       ? requestedProgram
       : '';
 
@@ -43,8 +44,10 @@ export default async function AcademyEnrollmentPage({
             Enquire about enrolment
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/70">
-            Tell us which programme you’re interested in. Our Academy team will
-            follow up with current intake, schedule, duration and fee details.
+            Wig Training is KES 30,000 for 3 weeks. Hair Extension Training is
+            KES 50,000 for 10 days, or take both courses together for KES 60,000
+            over 1 month. Our Academy team can confirm the current schedule and
+            training-kit details.
           </p>
         </div>
         <AcademyEnrollmentForm initialProgram={initialProgram} />

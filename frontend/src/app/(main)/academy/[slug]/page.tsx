@@ -25,7 +25,7 @@ export async function generateMetadata({
     : 'Hair Extension Training in Nairobi, Kenya | Dallian Luxe Academy';
   const description = isWigTraining
     ? 'Learn wig installation, styling, restoration and care with practical training in Nairobi, Kenya. Enquire with Dallian Luxe Hair Academy about upcoming intakes.'
-    : 'Learn bonded, tape-in, weft and removable hair extension methods in Nairobi, Kenya. Enquire with Dallian Luxe Hair Academy about upcoming intakes.';
+    : 'Learn I-Tip, K-Tip and Nano-Link hair extension methods in Nairobi, Kenya. Enquire with Dallian Luxe Hair Academy about upcoming intakes.';
   const url = `https://dallian.online/academy/${program.slug}`;
 
   return {
@@ -73,6 +73,12 @@ export default async function AcademyCoursePage({
         name: program.title,
         description: program.description,
         url: courseUrl,
+        offers: {
+          '@type': 'Offer',
+          price: program.price,
+          priceCurrency: 'KES',
+          url: courseUrl,
+        },
         provider: {
           '@type': 'Organization',
           name: 'Dallian Luxe Hair Academy',

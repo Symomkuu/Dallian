@@ -4,7 +4,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Send } from 'lucide-react';
 import { PhoneInput } from '@/components/ui/PhoneInput';
-import { academyPrograms } from '@/data/academy';
+import {
+  academyBundle,
+  academyPrograms,
+  formatAcademyPrice,
+} from '@/data/academy';
 import { sendContactEnquiry } from '@/utils/api';
 
 const fieldClass =
@@ -30,12 +34,18 @@ export function AcademyEnrollmentForm({
   const selectedProgram = academyPrograms.find(
     (program) => program.slug === programSlug
   );
+  const isBundleSelection = programSlug === academyBundle.slug;
+  const selectedProgramTitle =
+    selectedProgram?.title ?? (isBundleSelection ? academyBundle.title : '');
+  const selectedProgramPrice =
+    selectedProgram?.price ??
+    (isBundleSelection ? academyBundle.price : undefined);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setServerError('');
 
-    if (!selectedProgram) {
+    if (!selectedProgramTitle || selectedProgramPrice === undefined) {
       setProgramError('Please choose a programme.');
       return;
     }
@@ -48,9 +58,13 @@ export function AcademyEnrollmentForm({
         name: name.trim(),
         email: email.trim(),
         phone: phone.trim(),
-        subject: `Luxe Academy enrolment enquiry: ${selectedProgram.title}`,
+        subject: `Luxe Academy enrolment enquiry: ${selectedProgramTitle}`,
         message: [
-          `Programme: ${selectedProgram.title}`,
+          `Programme: ${selectedProgramTitle}`,
+          `Course fee: ${formatAcademyPrice(selectedProgramPrice)}`,
+          `Duration: ${
+            selectedProgram?.duration ?? academyBundle.duration
+          }`,
           notes.trim()
             ? `Experience or questions: ${notes.trim()}`
             : 'No additional notes provided.',
@@ -77,7 +91,7 @@ export function AcademyEnrollmentForm({
           Thanks for your enquiry
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink/70">
-          We’ve received your interest in {selectedProgram?.title}. The Academy
+          We’ve received your interest in {selectedProgramTitle}. The Academy
           team will follow up with the current programme details.
         </p>
         <Link
@@ -155,9 +169,12 @@ export function AcademyEnrollmentForm({
           <option value="">Select a programme</option>
           {academyPrograms.map((program) => (
             <option key={program.slug} value={program.slug}>
-              {program.title}
+              {program.title} — {formatAcademyPrice(program.price)} · {program.duration}
             </option>
           ))}
+          <option value={academyBundle.slug}>
+            Both courses — {formatAcademyPrice(academyBundle.price)} · {academyBundle.duration}
+          </option>
         </select>
         {programError && (
           <p
