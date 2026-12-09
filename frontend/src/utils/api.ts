@@ -779,8 +779,12 @@ export function fetchStoreProducts(params: FetchProductsParams = {}) {
   return get<PaginatedResponse<StoreProductListItem>>(`/api/store/products/${qs ? `?${qs}` : ''}`);
 }
 
-export function fetchStoreFeaturedProducts() {
-  return fetchStoreProducts({ featured: true, page_size: 12 });
+export function fetchStoreFeaturedProducts(productType: ProductType) {
+  return fetchStoreProducts({
+    featured: true,
+    product_type: productType,
+    page_size: 6,
+  });
 }
 
 export function fetchStoreProductDetail(slug: string) {
