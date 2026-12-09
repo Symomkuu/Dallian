@@ -7,7 +7,8 @@ import {
   academyHighlights,
   academyPrograms,
   academyReasons,
-  extensionMethodFamilies,
+  academyBundle,
+  formatAcademyPrice,
   type AcademyFaq,
   type AcademyProgram,
 } from '@/data/academy';
@@ -105,9 +106,14 @@ export function AcademyProgramCard({ program }: { program: AcademyProgram }) {
             </li>
           ))}
         </ul>
-        <p className="mt-5 border-t border-ink/8 pt-4 text-xs leading-relaxed text-ink/60">
-          Duration and fees shared on enquiry.
-        </p>
+        <div className="mt-5 border-t border-ink/8 pt-4">
+          <p className="text-sm font-semibold text-ink">
+            Course fee: {formatAcademyPrice(program.price)}
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-ink/60">
+            Duration: {program.duration}
+          </p>
+        </div>
       </div>
       <div className="mt-5 flex flex-wrap gap-2.5">
         <Link
@@ -238,55 +244,32 @@ export function AcademyLandingContent() {
               <AcademyProgramCard key={program.slug} program={program} />
             ))}
           </div>
+          <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-[#D2A744]/50 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A77C22]">
+                Two-course package
+              </p>
+              <h3 className="mt-1 font-serif text-lg font-semibold text-ink">
+                Wig Training + Hair Extension Training
+              </h3>
+              <p className="mt-1 text-xs text-ink/65">
+                Both programmes together · {academyBundle.duration}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <p className="text-lg font-semibold text-ink">
+                {formatAcademyPrice(academyBundle.price)}
+              </p>
+              <Link
+                href={`/academy/enroll?program=${academyBundle.slug}`}
+                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#C89D34] px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink transition hover:bg-[#b68c2c] sm:text-[11px]"
+              >
+                Enquire about package
+              </Link>
+            </div>
+          </div>
         </section>
 
-        <section className="mx-auto max-w-page px-5 pb-12 sm:px-8 sm:pb-16">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#A77C22]">
-                Extension methods
-              </p>
-              <h2 className="mt-2 font-serif text-2xl leading-tight text-ink sm:text-3xl">
-                Find the method you want to master
-              </h2>
-            </div>
-            <Link
-              href="/academy/hair-extension-training"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#8B3A2A] hover:underline"
-            >
-              Explore extension training
-              <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {extensionMethodFamilies.map((family, index) => (
-              <Link
-                key={family.title}
-                href={`/academy/hair-extension-training#${family.title
-                  .toLowerCase()
-                  .replaceAll(' & ', '-')}`}
-                className="group rounded-xl border border-ink/10 bg-white p-4 transition hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-md sm:p-5"
-              >
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#A77C22]">
-                  Family {String(index + 1).padStart(2, '0')}
-                </p>
-                <h3 className="mt-2 font-serif text-base font-semibold text-ink">
-                  {family.title}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-ink/65">
-                  {family.description}
-                </p>
-                <span className="mt-3 inline-flex items-center gap-1 text-[10px] font-semibold text-[#8B3A2A]">
-                  See methods
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="h-3 w-3 transition-transform group-hover:translate-x-1"
-                  />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
       </div>
 
       <AcademyWhyTrainWithUs />
@@ -296,8 +279,6 @@ export function AcademyLandingContent() {
 }
 
 export function AcademyCourseContent({ program }: { program: AcademyProgram }) {
-  const isExtensionCourse = program.slug === 'hair-extension-training';
-
   return (
     <>
       <AcademyHero
@@ -337,16 +318,24 @@ export function AcademyCourseContent({ program }: { program: AcademyProgram }) {
             <p className="mt-3 text-sm leading-relaxed text-ink/70">
               {program.description}
             </p>
+            <p className="mt-4 text-sm font-semibold text-ink">
+              Course fee: {formatAcademyPrice(program.price)}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-ink/65">
+              Duration: {program.duration}
+              <span className="mx-1.5" aria-hidden="true">·</span>
+              Both courses together: {formatAcademyPrice(academyBundle.price)} for{' '}
+              {academyBundle.duration}.
+            </p>
           </div>
 
-          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            className={`mt-7 grid gap-4 sm:grid-cols-2 ${
+              program.modules.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'
+            }`}
+          >
             {program.modules.map((module, index) => (
               <article
-                id={
-                  isExtensionCourse
-                    ? module.title.toLowerCase().replaceAll(' & ', '-')
-                    : undefined
-                }
                 key={module.title}
                 className="scroll-mt-24 rounded-xl border border-ink/10 bg-white p-5 shadow-sm"
               >
@@ -391,7 +380,7 @@ export function AcademyCourseContent({ program }: { program: AcademyProgram }) {
                 ))}
               </ul>
               <p className="mt-4 text-xs text-ink/55">
-                Ask us for the current schedule, duration, fees and training-kit details.
+                Ask us for the current schedule and training-kit details.
               </p>
             </div>
             <Link
