@@ -79,7 +79,7 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
 
   return (
     <div key={name}>
-      <div className="relative overflow-hidden bg-cream-deep">
+      <div className="relative overflow-hidden rounded-2xl bg-cream-deep">
         <Image
           src={currentDisplayImage}
           alt={`${name} — view ${active + 1} of ${images.length}`}
@@ -101,7 +101,7 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
           onClick={() => setFullscreen(true)}
           aria-label="View image fullscreen"
           aria-haspopup="dialog"
-          className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center bg-white/90 text-ink transition-colors duration-200 hover:bg-ink hover:text-gold">
+          className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-ink transition-colors duration-200 hover:bg-ink hover:text-gold">
           
           <ExpandIcon width={16} height={16} />
         </button>
