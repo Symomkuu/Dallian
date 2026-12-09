@@ -31,6 +31,7 @@ const columns = [
     heading: 'COMPANY',
     links: [
       { label: 'About Us', to: '/about' },
+      { label: 'Luxe Academy Training', to: '/academy' },
       { label: 'Latest News & Blog', to: '/news' },
       { label: 'Track Order', to: '/track' },
       { label: 'Privacy Policy', to: '/privacy' },
