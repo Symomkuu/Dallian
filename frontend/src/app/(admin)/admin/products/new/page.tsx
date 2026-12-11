@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { cx, formatKsh } from '@/utils/format';
 import InlineAddPanel from '@/components/admin/InlineAddPanel';
+import VariantImagePicker, { type VariantPickerImage } from '@/components/admin/VariantImagePicker';
 import { uploadImageToCloudinary } from '@/utils/cloudinary';
 import {
   createDashboardCategory,
@@ -22,6 +23,7 @@ import {
   createDashboardProductImage,
   fetchDashboardCategories,
   fetchDashboardHairStyles,
+  updateDashboardProduct,
   type DashboardCategory,
   type DashboardHairStyle,
 } from '@/utils/api';
@@ -32,8 +34,16 @@ type Step = (typeof steps)[number];
 const ADD_NEW_VALUE = '__add_new__';
 
 interface ImagePreview {
+  id: string;
   file: File;
   url: string;
+}
+
+function createLocalImageId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `local-${crypto.randomUUID()}`;
+  }
+  return `local-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
 interface SizeVariantInput {
@@ -42,7 +52,6 @@ interface SizeVariantInput {
   price: string;
   previous_price?: string;
   stock_quantity: string;
-  image_index?: number | null;
   is_active?: boolean;
 }
 
@@ -50,7 +59,7 @@ interface ColorVariantInput {
   id: string;
   name: string;
   hex_code: string;
-  image_index?: number | null;
+  image_ref?: string | null;
   stock_quantity: string;
   price: string;
   is_active?: boolean;
@@ -302,6 +311,8 @@ function NewProductForm() {
 
   // ── Images ───────────────────────────────────────────────────────────────
   const [images, setImages] = useState<ImagePreview[]>([]);
+  const [primaryImageId, setPrimaryImageId] = useState<string | null>(null);
+  const createdObjectUrlsRef = useRef<Set<string>>(new Set());
 
   // ── Pricing & Stock ──────────────────────────────────────────────────────
   const [price, setPrice] = useState('');
@@ -359,10 +370,14 @@ function NewProductForm() {
       .catch(() => {});
   }, []);
 
-  // Revoke preview object URLs on unmount
+  // Revoke preview object URLs only on unmount (not when images array updates)
   useEffect(() => {
-    return () => images.forEach((img) => URL.revokeObjectURL(img.url));
-  }, [images]);
+    const urls = createdObjectUrlsRef.current;
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.clear();
+    };
+  }, []);
 
   // ── Category add ─────────────────────────────────────────────────────────
   const handleCategorySelectChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -423,20 +438,44 @@ function NewProductForm() {
   };
 
   // ── Image handling ────────────────────────────────────────────────────────
-  const handleFiles = (fileList: FileList | null) => {
-    if (!fileList) return;
-    const next = Array.from(fileList).map((file) => ({
-      file,
-      url: URL.createObjectURL(file),
-    }));
+  const handleFiles = (fileList: FileList | null): string | null => {
+    if (!fileList || fileList.length === 0) return null;
+    const next = Array.from(fileList).map((file) => {
+      const url = URL.createObjectURL(file);
+      createdObjectUrlsRef.current.add(url);
+      return {
+        id: createLocalImageId(),
+        file,
+        url,
+      };
+    });
     setImages((prev) => [...prev, ...next]);
+    setPrimaryImageId((prev) => prev ?? next[0]?.id ?? null);
+    setErrors((prev) => {
+      if (!prev.images) return prev;
+      const copy = { ...prev };
+      delete copy.images;
+      return copy;
+    });
+    return next[0]?.id ?? null;
   };
 
-  const removeImage = (index: number) => {
+  const removeImage = (id: string) => {
     setImages((prev) => {
-      URL.revokeObjectURL(prev[index].url);
-      return prev.filter((_, i) => i !== index);
+      const target = prev.find((img) => img.id === id);
+      if (target) {
+        URL.revokeObjectURL(target.url);
+        createdObjectUrlsRef.current.delete(target.url);
+      }
+      const remaining = prev.filter((img) => img.id !== id);
+      setPrimaryImageId((currPrimary) =>
+        currPrimary === id ? (remaining[0]?.id ?? null) : currPrimary
+      );
+      return remaining;
     });
+    setColors((prev) =>
+      prev.map((c) => (c.image_ref === id ? { ...c, image_ref: null } : c))
+    );
   };
 
   // ── Variant row handlers ─────────────────────────────────────────────────
@@ -450,7 +489,6 @@ function NewProductForm() {
         price: price || '',
         previous_price: compareAtPrice || '',
         stock_quantity: '10',
-        image_index: null,
         is_active: true,
       },
     ]);
@@ -478,7 +516,7 @@ function NewProductForm() {
         id: Math.random().toString(36).substring(2, 9),
         name: '',
         hex_code: '#000000',
-        image_index: null,
+        image_ref: null,
         stock_quantity: '10',
         price: '',
         is_active: true,
@@ -529,6 +567,19 @@ function NewProductForm() {
   };
 
   // ── Submit ────────────────────────────────────────────────────────────────
+  const effectivePrimaryId =
+    images.some((img) => img.id === primaryImageId)
+      ? primaryImageId
+      : (images[0]?.id ?? null);
+
+  const pickerImages: VariantPickerImage[] = images.map((img, idx) => ({
+    ref: img.id,
+    url: img.url,
+    label: `Photo #${idx + 1}`,
+    isNew: true,
+    isPrimary: img.id === effectivePrimaryId,
+  }));
+
   const handleCreate = async () => {
     if (!validateStep('Pricing & Stock')) {
       setStepIndex(2);
@@ -536,12 +587,24 @@ function NewProductForm() {
     }
     setSubmitting(true);
     try {
-      // 1. Upload each image to Cloudinary first so color variants can attach to their real URLs
-      const uploadedImages = await Promise.all(
+      // 1. Upload each staged image to Cloudinary only when publishing
+      const uploadedById = new Map<
+        string,
+        {
+          index: number;
+          secureUrl: string;
+          publicId: string;
+          width: number | null;
+          height: number | null;
+          format: string;
+        }
+      >();
+
+      const uploadedList = await Promise.all(
         images.map(async (img, index) => {
           try {
             const uploaded = await uploadImageToCloudinary(img.file);
-            return {
+            const record = {
               index,
               secureUrl: uploaded.secureUrl,
               publicId: uploaded.publicId,
@@ -549,8 +612,12 @@ function NewProductForm() {
               height: uploaded.height ?? null,
               format: uploaded.format ?? '',
             };
-          } catch {
-            return null;
+            uploadedById.set(img.id, record);
+            return { id: img.id, ...record };
+          } catch (uploadErr) {
+            const detail =
+              uploadErr instanceof Error ? uploadErr.message : 'Upload failed.';
+            throw new Error(`Failed to upload "${img.file.name}": ${detail}`);
           }
         })
       );
@@ -558,18 +625,21 @@ function NewProductForm() {
       // Filter out any blank or incomplete variant rows so users aren't penalised
       const validColors = colors
         .filter((c) => c.name.trim().length > 0)
-        .map((c, index) => ({
-          name: c.name.trim(),
-          hex_code: c.hex_code || '#000000',
-          image_url:
-            c.image_index != null && uploadedImages[c.image_index]
-              ? uploadedImages[c.image_index]!.secureUrl
-              : null,
-          stock_quantity: Number(c.stock_quantity) || 0,
-          price: c.price ? Number(c.price).toFixed(2) : null,
-          sort_order: index,
-          is_active: c.is_active ?? true,
-        }));
+        .map((c, index) => {
+          const uploaded = c.image_ref ? uploadedById.get(c.image_ref) : undefined;
+          return {
+            sourceRef: c.image_ref ?? null,
+            payload: {
+              name: c.name.trim(),
+              hex_code: c.hex_code || '#000000',
+              image_url: uploaded ? uploaded.secureUrl : '',
+              stock_quantity: Number(c.stock_quantity) || 0,
+              price: c.price ? Number(c.price).toFixed(2) : null,
+              sort_order: index,
+              is_active: c.is_active ?? true,
+            },
+          };
+        });
 
       const validSizes = sizes
         .filter((s) => s.name.trim().length > 0)
@@ -594,30 +664,44 @@ function NewProductForm() {
         stock_quantity: Number(stock) || 0,
         is_featured: featured,
         is_active: true,
-        colors: validColors.length > 0 ? validColors : undefined,
+        colors: validColors.length > 0 ? validColors.map((c) => c.payload) : undefined,
         sizes: validSizes.length > 0 ? validSizes : undefined,
       });
 
       // 3. Register each uploaded image with backend
+      const productImageIdByRef = new Map<string, number>();
       await Promise.all(
-        uploadedImages.map(async (uploaded, index) => {
-          if (!uploaded) return;
-          try {
-            await createDashboardProductImage({
-              product: product.id,
-              image_url: uploaded.secureUrl,
-              public_id: uploaded.publicId,
-              width: uploaded.width,
-              height: uploaded.height,
-              format: uploaded.format,
-              sort_order: index,
-              is_primary: index === 0,
-            });
-          } catch {
-            // Non-fatal — product is created; user can manage images later
-          }
+        uploadedList.map(async (uploaded) => {
+          const createdImg = await createDashboardProductImage({
+            product: product.id,
+            image_url: uploaded.secureUrl,
+            public_id: uploaded.publicId,
+            width: uploaded.width,
+            height: uploaded.height,
+            format: uploaded.format,
+            sort_order: uploaded.index,
+            is_primary: uploaded.id === effectivePrimaryId,
+          });
+          productImageIdByRef.set(uploaded.id, createdImg.id);
         })
       );
+
+      // 4. Link ProductColor.image FK to the created ProductImage rows when present
+      if (validColors.some((c) => c.sourceRef && productImageIdByRef.has(c.sourceRef))) {
+        try {
+          await updateDashboardProduct(product.id, {
+            colors: validColors.map((c) => ({
+              ...c.payload,
+              image:
+                c.sourceRef !== null
+                  ? (productImageIdByRef.get(c.sourceRef) ?? null)
+                  : null,
+            })),
+          });
+        } catch {
+          // Non-fatal — image_url is already saved on each color variant
+        }
+      }
 
       toast.success('Product created successfully.', {
         description: `${name} was added to your catalogue.`,
@@ -799,7 +883,7 @@ function NewProductForm() {
             <div className="border-b border-slate-100 pb-4">
               <h2 className="font-serif text-xl font-normal text-slate-900">Product Images</h2>
               <p className="mt-1 text-xs text-slate-500">
-                Upload clear high-definition photos. The first image will be the primary cover image.
+                Add clear high-definition photos. Photos stay queued locally and are uploaded to Cloudinary when you click Publish Product.
               </p>
             </div>
 
@@ -812,7 +896,7 @@ function NewProductForm() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-slate-900">
-                  Click or drag images here to upload
+                  Click or drag images here to stage photos
                 </p>
                 <p className="mt-1 text-xs text-slate-400">
                   Supports JPG, PNG, WEBP. High resolution (1200×1200) recommended.
@@ -824,7 +908,10 @@ function NewProductForm() {
                 accept="image/*"
                 multiple
                 className="sr-only"
-                onChange={(e) => handleFiles(e.target.files)}
+                onChange={(e) => {
+                  handleFiles(e.target.files);
+                  e.target.value = '';
+                }}
               />
             </label>
             {errors.images && <p className="text-xs font-medium text-red-600">{errors.images}</p>}
@@ -832,33 +919,47 @@ function NewProductForm() {
             {images.length > 0 && (
               <div className="space-y-3">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  Selected Photos ({images.length})
+                  Staged Photos ({images.length})
                 </p>
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5">
-                  {images.map((image, index) => (
-                    <div
-                      key={image.url}
-                      className="group relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-2xs"
-                    >
-                      <Image fill sizes="(max-width: 640px) 50vw, 20vw" src={image.url} alt="" className="object-cover transition-transform group-hover:scale-105" unoptimized />
-                      {index === 0 && (
-                        <span className="absolute top-2 left-2 rounded-md bg-slate-900 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-xs">
-                          Primary
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => removeImage(index)}
-                        className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-lg bg-white/95 text-xs text-red-600 opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 hover:bg-red-50"
-                        aria-label="Remove image"
+                  {images.map((image, index) => {
+                    const isPrimary = image.id === effectivePrimaryId;
+                    return (
+                      <div
+                        key={image.id}
+                        className={cx(
+                          'group relative aspect-square overflow-hidden rounded-xl border bg-slate-100 shadow-2xs transition-all',
+                          isPrimary ? 'border-slate-900 ring-2 ring-slate-900/10' : 'border-slate-200'
+                        )}
                       >
-                        <Trash2Icon width={13} height={13} />
-                      </button>
-                      <span className="absolute bottom-2 right-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] text-white">
-                        #{index + 1}
-                      </span>
-                    </div>
-                  ))}
+                        <Image fill sizes="(max-width: 640px) 50vw, 20vw" src={image.url} alt="" className="object-cover transition-transform group-hover:scale-105" unoptimized />
+                        {isPrimary ? (
+                          <span className="absolute top-2 left-2 rounded-md bg-slate-900 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-xs">
+                            Primary
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setPrimaryImageId(image.id)}
+                            className="absolute top-2 left-2 rounded-md bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-slate-700 opacity-0 shadow-xs transition-opacity duration-200 group-hover:opacity-100 hover:bg-white hover:text-slate-900"
+                          >
+                            Make Primary
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => removeImage(image.id)}
+                          className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-lg bg-white/95 text-xs text-red-600 opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 hover:bg-red-50"
+                          aria-label="Remove image"
+                        >
+                          <Trash2Icon width={13} height={13} />
+                        </button>
+                        <span className="absolute bottom-2 right-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] text-white">
+                          #{index + 1}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -1005,7 +1106,6 @@ function NewProductForm() {
                               <th className="px-4 py-3">Selling Price (KES) *</th>
                               <th className="px-4 py-3">Price Before Discount (KES)</th>
                               <th className="px-4 py-3">Stock *</th>
-                              <th className="px-4 py-3">Image</th>
                               <th className="px-3 py-3 text-center">Active</th>
                               <th className="px-4 py-3 text-right">Actions</th>
                             </tr>
@@ -1055,30 +1155,6 @@ function NewProductForm() {
                                     }
                                     className="w-16 sm:w-20 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-slate-800 focus:outline-none"
                                   />
-                                </td>
-                                <td className="p-3">
-                                  {images.length > 0 ? (
-                                    <select
-                                      value={s.image_index != null ? String(s.image_index) : ''}
-                                      onChange={(e) =>
-                                        handleUpdateSize(
-                                          s.id,
-                                          'image_index',
-                                          e.target.value === '' ? null : Number(e.target.value)
-                                        )
-                                      }
-                                      className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs focus:border-slate-800 focus:outline-none"
-                                    >
-                                      <option value="">Default</option>
-                                      {images.map((img, i) => (
-                                        <option key={img.url} value={i}>
-                                          Photo #{i + 1}
-                                        </option>
-                                      ))}
-                                    </select>
-                                  ) : (
-                                    <span className="text-[11px] text-slate-400">None</span>
-                                  )}
                                 </td>
                                 <td className="p-3 text-center">
                                   <input
@@ -1167,40 +1243,14 @@ function NewProductForm() {
                                   </div>
                                 </td>
                                 <td className="p-3">
-                                  {images.length > 0 ? (
-                                    <div className="flex items-center gap-2">
-                                      <select
-                                        value={c.image_index != null ? String(c.image_index) : ''}
-                                        onChange={(e) =>
-                                          handleUpdateColor(
-                                            c.id,
-                                            'image_index',
-                                            e.target.value === '' ? null : Number(e.target.value)
-                                          )
-                                        }
-                                        className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs focus:border-slate-800 focus:outline-none"
-                                      >
-                                        <option value="">No linked photo</option>
-                                        {images.map((img, i) => (
-                                          <option key={img.url} value={i}>
-                                            Photo #{i + 1}
-                                          </option>
-                                        ))}
-                                      </select>
-                                      {c.image_index != null && images[c.image_index] && (
-                                        <Image
-                                          src={images[c.image_index].url}
-                                          alt=""
-                                          width={24}
-                                          height={24}
-                                          className="h-6 w-6 rounded-md object-cover border border-slate-200"
-                                          unoptimized
-                                        />
-                                      )}
-                                    </div>
-                                  ) : (
-                                    <span className="text-[11px] text-slate-400">None uploaded</span>
-                                  )}
+                                  <VariantImagePicker
+                                    images={pickerImages}
+                                    selectedRef={c.image_ref}
+                                    onSelect={(ref) =>
+                                      handleUpdateColor(c.id, 'image_ref', ref)
+                                    }
+                                    onAddFiles={(files) => handleFiles(files)}
+                                  />
                                 </td>
                                 <td className="p-3">
                                   <input
@@ -1323,20 +1373,24 @@ function NewProductForm() {
               </p>
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md">
                 <div className="relative aspect-square bg-slate-100">
-                  {images[0] ? (
-                    <Image
-                      fill
-                      sizes="(max-width: 768px) 100vw, 400px"
-                      src={images[0].url}
-                      alt=""
-                      className="object-cover"
-                      unoptimized
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-slate-300">
-                      <ImageIcon width={36} height={36} />
-                    </div>
-                  )}
+                  {(() => {
+                    const previewImage =
+                      images.find((img) => img.id === effectivePrimaryId) ?? images[0];
+                    return previewImage ? (
+                      <Image
+                        fill
+                        sizes="(max-width: 768px) 100vw, 400px"
+                        src={previewImage.url}
+                        alt=""
+                        className="object-cover"
+                        unoptimized
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-slate-300">
+                        <ImageIcon width={36} height={36} />
+                      </div>
+                    );
+                  })()}
                   {featured && (
                     <span className="absolute top-3 left-3 rounded-md bg-slate-900 px-2.5 py-1 text-[10px] font-bold tracking-wider text-white uppercase shadow-xs">
                       Featured
