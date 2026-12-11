@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   HeartIcon,
+  ChevronDownIcon,
   LayoutDashboardIcon,
   MenuIcon,
   SearchIcon,
@@ -15,6 +16,8 @@ import {
 
 import { brand } from '@/data/brand';
 import { useStore } from '@/contexts/StoreContext';
+import type { ProductType } from '@/types';
+import { fetchStoreProductDetail } from '@/utils/api';
 import { cx } from '@/utils/format';
 import { Logo } from './Logo';
 import { SearchOverlay } from './SearchOverlay';
@@ -23,30 +26,109 @@ const emptySubscribe = () => () => {};
 
 const navLinks = [
   { label: 'Home', to: '/' },
-  { label: 'Shop', to: '/shop' },
+  { label: 'Shop Wigs', to: '/shop' },
+  { label: 'Shop Outfits', to: '/shop/outfits' },
+  { label: 'Training', to: '/academy' },
   { label: 'Services', to: '/services' },
+  { label: 'Latest News', to: '/news' },
   { label: 'About Us', to: '/about' },
   { label: 'Contact', to: '/contact' },
 ];
 
+const desktopNavLinks = navLinks.filter(
+  (link) => link.to !== '/news' && link.to !== '/about' && link.to !== '/contact'
+);
+const moreNavLinks = navLinks.filter(
+  (link) => link.to === '/news' || link.to === '/about'
+);
+
 export function Navbar() {
   const { cartCount, wishlist, setCartOpen, user } = useStore();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const moreMenuRef = useRef<HTMLLIElement>(null);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   const pathname = usePathname();
+  const productSlug = pathname.startsWith('/product/')
+    ? decodeURIComponent(pathname.slice('/product/'.length))
+    : null;
+  const [productTypeLookup, setProductTypeLookup] = useState<{
+    slug: string;
+    type: ProductType;
+  } | null>(null);
+  const activeProductType =
+    productSlug && productTypeLookup?.slug === productSlug
+      ? productTypeLookup.type
+      : null;
 
   const isLinkActive = (to: string) => {
     if (to === '/') {
       return pathname === '/';
     }
     if (to === '/shop') {
-      return pathname === '/shop' || pathname.startsWith('/product/') || pathname.startsWith('/category/');
+      return (
+        pathname === '/shop' ||
+        pathname.startsWith('/category/') ||
+        (Boolean(productSlug) && activeProductType === 'wig')
+      );
+    }
+    if (to === '/shop/outfits') {
+      return (
+        pathname === '/shop/outfits' ||
+        (Boolean(productSlug) && activeProductType === 'clothing')
+      );
     }
     return pathname === to || pathname.startsWith(`${to}/`);
   };
+  const moreIsActive = moreNavLinks.some((link) => isLinkActive(link.to));
+
+  useEffect(() => {
+    if (!moreOpen) return;
+
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (!moreMenuRef.current?.contains(event.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMoreOpen(false);
+        moreButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('mousedown', closeOnOutsideClick);
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('mousedown', closeOnOutsideClick);
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [moreOpen]);
+
+  useEffect(() => {
+    if (!productSlug) return;
+    let active = true;
+
+    fetchStoreProductDetail(productSlug)
+      .then((product) => {
+        if (active) {
+          setProductTypeLookup({ slug: productSlug, type: product.product_type });
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          console.error('Could not determine product type for navigation.', error);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [productSlug]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -74,7 +156,7 @@ export function Navbar() {
 
       <header
         className={cx(
-          'sticky top-0 z-50 border-b bg-cream/95 backdrop-blur transition-[box-shadow,border-color] duration-300',
+          'sticky top-0 z-50 w-full border-b bg-cream/95 backdrop-blur-md transition-[box-shadow,border-color] duration-300',
           scrolled ? 'border-ink/10 shadow-card' : 'border-transparent'
         )}
       >
@@ -84,7 +166,7 @@ export function Navbar() {
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
-              className="-ml-1 p-1.5 sm:p-2 text-ink lg:hidden shrink-0"
+              className="-ml-1 p-1.5 sm:p-2 text-ink xl:hidden shrink-0"
             >
               <MenuIcon width={20} height={20} />
             </button>
@@ -92,16 +174,16 @@ export function Navbar() {
             <Logo className="shrink min-w-0" />
           </div>
 
-          <nav aria-label="Main" className="ml-auto hidden lg:block">
-            <ul className="flex items-center gap-8">
-              {navLinks.map((link) => {
+          <nav aria-label="Main" className="ml-auto hidden xl:block">
+            <ul className="flex items-center gap-6 2xl:gap-8">
+              {desktopNavLinks.map((link) => {
                 const isActive = isLinkActive(link.to);
                 return (
                   <li key={link.label}>
                     <Link
                       href={link.to}
                       className={cx(
-                        'label-luxe relative inline-flex flex-col items-center py-2 transition-all duration-200',
+                        'label-luxe relative inline-flex flex-col items-center whitespace-nowrap py-2 transition-all duration-200',
                         isActive
                           ? 'text-[#8B3A2A] font-bold'
                           : 'text-ink/65 hover:text-ink'
@@ -115,6 +197,68 @@ export function Navbar() {
                   </li>
                 );
               })}
+              <li ref={moreMenuRef} className="relative">
+                <button
+                  ref={moreButtonRef}
+                  type="button"
+                  aria-expanded={moreOpen}
+                  aria-controls="desktop-more-menu"
+                  onClick={() => setMoreOpen((open) => !open)}
+                  className={cx(
+                    'label-luxe relative inline-flex items-center gap-1 whitespace-nowrap py-2 transition-all duration-200',
+                    moreIsActive ? 'text-[#8B3A2A] font-bold' : 'text-ink/65 hover:text-ink'
+                  )}
+                >
+                  More
+                  <ChevronDownIcon
+                    aria-hidden="true"
+                    width={13}
+                    height={13}
+                    className={cx('transition-transform', moreOpen && 'rotate-180')}
+                  />
+                  {moreIsActive && (
+                    <span className="absolute -bottom-1 inset-x-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#D99B26] via-[#8B3A2A] to-[#D99B26] shadow-2xs" />
+                  )}
+                </button>
+                <ul
+                  id="desktop-more-menu"
+                  hidden={!moreOpen}
+                  className="absolute right-0 top-full z-50 mt-2 min-w-44 rounded-xl border border-ink/10 bg-cream p-2 shadow-panel"
+                >
+                  {moreNavLinks.map((link) => (
+                    <li key={link.to}>
+                      <Link
+                        href={link.to}
+                        onClick={() => setMoreOpen(false)}
+                        className={cx(
+                          'label-luxe block whitespace-nowrap rounded-lg px-3 py-2.5 transition-colors',
+                          isLinkActive(link.to)
+                            ? 'bg-[#D99B26]/15 text-[#8B3A2A] font-bold'
+                            : 'text-ink/70 hover:bg-ink/5 hover:text-ink'
+                        )}
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+              <li>
+                <Link
+                  href="/contact"
+                  className={cx(
+                    'label-luxe relative inline-flex flex-col items-center whitespace-nowrap py-2 transition-all duration-200',
+                    isLinkActive('/contact')
+                      ? 'text-[#8B3A2A] font-bold'
+                      : 'text-ink/65 hover:text-ink'
+                  )}
+                >
+                  <span>Contact</span>
+                  {isLinkActive('/contact') && (
+                    <span className="absolute -bottom-1 inset-x-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#D99B26] via-[#8B3A2A] to-[#D99B26] shadow-2xs" />
+                  )}
+                </Link>
+              </li>
             </ul>
           </nav>
 
@@ -177,7 +321,7 @@ export function Navbar() {
       </header>
 
       {menuOpen && (
-        <div className="fixed inset-0 z-[60] lg:hidden">
+        <div className="fixed inset-0 z-[60] xl:hidden">
           <button
             type="button"
             aria-label="Close menu"

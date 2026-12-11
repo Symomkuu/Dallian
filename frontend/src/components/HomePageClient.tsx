@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 
 import { brand, imagery } from '@/data/brand';
-import { categoryMeta } from '@/data/products';
 import type { Product } from '@/types';
 import { reviews } from '@/data/content';
 import {
@@ -20,7 +19,6 @@ import {
 } from '@/utils/api';
 
 import { Hero } from '@/components/Hero';
-import { CategoryCard } from '@/components/CategoryCard';
 import { ProductGrid } from '@/components/ProductGrid';
 import { SectionHeading } from '@/components/SectionHeading';
 import { ReviewCard } from '@/components/ReviewCard';
@@ -29,28 +27,41 @@ import { toast } from 'sonner';
 
 export function HomePageClient() {
   const [email, setEmail] = useState('');
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
+  const [featuredWigs, setFeaturedWigs] = useState<Product[]>([]);
+  const [featuredClothing, setFeaturedClothing] = useState<Product[]>([]);
   const [loadingFeatured, setLoadingFeatured] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
 
-    fetchStoreFeaturedProducts()
-      .then((res) => {
+    Promise.all([
+      fetchStoreFeaturedProducts('wig'),
+      fetchStoreFeaturedProducts('clothing'),
+    ])
+      .then(([wigResponse, clothingResponse]) => {
         if (!isMounted) return;
-        if (res.results && Array.isArray(res.results)) {
-          setFeaturedProducts(res.results.map(formatProductFromBackend));
-        } else {
-          setFeaturedProducts([]);
-        }
+        setFeaturedWigs(
+          Array.isArray(wigResponse.results)
+            ? wigResponse.results.map(formatProductFromBackend)
+            : []
+        );
+        setFeaturedClothing(
+          Array.isArray(clothingResponse.results)
+            ? clothingResponse.results.map(formatProductFromBackend)
+            : []
+        );
       })
       .catch((err: unknown) => {
         if (!isMounted) return;
-        const errMsg = err instanceof Error ? err.message : 'Unable to connect to the store.';
-        toast.error('Could not load featured collection', {
+        const errMsg =
+          err instanceof Error
+            ? err.message
+            : 'Unable to connect to the store.';
+        toast.error('Could not load featured collections', {
           description: errMsg,
         });
-        setFeaturedProducts([]);
+        setFeaturedWigs([]);
+        setFeaturedClothing([]);
       })
       .finally(() => {
         if (isMounted) setLoadingFeatured(false);
@@ -78,70 +89,7 @@ export function HomePageClient() {
     <>
       <Hero />
 
-      {/* SHOP BY CATEGORY SECTION */}
-      <section
-        aria-labelledby="categories-heading"
-        className="w-full bg-[#FAF7F2] py-10 sm:py-16 lg:py-20"
-      >
-        <div className="mx-auto max-w-page px-4 sm:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="max-w-2xl"
-          >
-            <p className="text-[10px] font-semibold tracking-[0.25em] uppercase text-[#C89D34] sm:text-[11px]">
-              Shop by Category
-            </p>
-            <h2
-              id="categories-heading"
-              className="mt-2 font-serif text-2xl font-normal leading-tight text-ink sm:mt-3 sm:text-4xl lg:text-5xl"
-            >
-              Two ranges, one standard of finish
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink/70 sm:mt-4 sm:text-base">
-              Choose the range that suits how you wear your hair — real human hair you can style freely, or Japanese Futura wigs that holds its shape with almost no effort.
-            </p>
-          </motion.div>
-
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-6">
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
-            >
-              <CategoryCard
-                eyebrow="Range 01"
-                title={categoryMeta.futura.label}
-                body={categoryMeta.futura.blurb}
-                cta={categoryMeta.futura.cta}
-                to="/shop?category=futura"
-                image={categoryMeta.futura.image}
-              />
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }}
-            >
-              <CategoryCard
-                eyebrow="Range 02"
-                title="Premium Human Hair"
-                body={categoryMeta['human-hair'].blurb}
-                cta={categoryMeta['human-hair'].cta}
-                to="/shop?category=human-hair"
-                image={categoryMeta['human-hair'].image}
-              />
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* SIGNATURE COLLECTION SECTION */}
+      {/* FEATURED PRODUCTS SECTION */}
       <section
         aria-labelledby="featured-heading"
         className="border-y border-ink/10 bg-white"
@@ -156,39 +104,133 @@ export function HomePageClient() {
           >
             <div>
               <p className="text-[10px] font-semibold tracking-[0.25em] uppercase text-[#C89D34] sm:text-[11px]">
-                SIGNATURE
+                FEATURED COLLECTIONS
               </p>
               <h2
                 id="featured-heading"
                 className="mt-2 font-serif text-2xl font-normal leading-tight text-ink sm:mt-3 sm:text-4xl lg:text-5xl"
               >
-                Shop Our Signature Collection
+                Find Your Next Favourite
               </h2>
             </div>
-
-            <Link
-              href="/shop"
-              className="group inline-flex items-center gap-2 border-b border-[#C89D34] pb-1 text-[11px] font-semibold tracking-[0.2em] uppercase text-ink transition-colors duration-200 hover:text-chestnut"
-            >
-              <span>View all pieces</span>
-              <ArrowRightIcon width={14} height={14} className="transition-transform duration-200 group-hover:translate-x-1" />
-            </Link>
           </motion.div>
 
-          <div className="mt-6 sm:mt-10">
-            {featuredProducts.length > 0 || loadingFeatured ? (
-              <ProductGrid products={featuredProducts} columns={3} loading={loadingFeatured} />
+          <section aria-labelledby="featured-wigs-heading" className="mt-6 sm:mt-10">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <h3
+                id="featured-wigs-heading"
+                className="font-serif text-xl text-ink sm:text-2xl"
+              >
+                Featured Wigs
+              </h3>
+              <Link
+                href="/shop"
+                className="group inline-flex items-center gap-1.5 border-b border-[#C89D34] pb-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-ink transition-colors hover:text-chestnut"
+              >
+                Shop wigs
+                <ArrowRightIcon width={13} height={13} className="transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+            {featuredWigs.length > 0 || loadingFeatured ? (
+              <ProductGrid
+                products={featuredWigs}
+                columns={3}
+                loading={loadingFeatured}
+              />
             ) : (
-              <div className="rounded-2xl border border-dashed border-ink/15 bg-[#FAF7F2]/60 py-12 text-center">
-                <p className="text-sm font-medium text-ink/60">No featured products currently listed.</p>
+              <div className="rounded-2xl border border-dashed border-ink/15 bg-[#FAF7F2]/60 py-8 text-center">
+                <p className="text-sm font-medium text-ink/60">
+                  No featured wigs currently listed.
+                </p>
+              </div>
+            )}
+          </section>
+
+          <section
+            aria-labelledby="featured-clothing-heading"
+            className="mt-10 border-t border-ink/10 pt-8 sm:mt-14 sm:pt-10"
+          >
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <h3
+                id="featured-clothing-heading"
+                className="font-serif text-xl text-ink sm:text-2xl"
+              >
+                Featured Clothing
+              </h3>
+              <Link
+                href="/shop/outfits"
+                className="group inline-flex items-center gap-1.5 border-b border-[#C89D34] pb-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-ink transition-colors hover:text-chestnut"
+              >
+                Shop clothes
+                <ArrowRightIcon width={13} height={13} className="transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+            {featuredClothing.length > 0 || loadingFeatured ? (
+              <ProductGrid
+                products={featuredClothing}
+                columns={3}
+                loading={loadingFeatured}
+              />
+            ) : (
+              <div className="rounded-2xl border border-dashed border-ink/15 bg-[#FAF7F2]/60 py-8 text-center">
+                <p className="text-sm font-medium text-ink/60">
+                  No featured clothing currently listed.
+                </p>
                 <Link
-                  href="/shop"
+                  href="/shop/outfits"
                   className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#8B3A2A] hover:underline"
                 >
-                  Explore the full catalog →
+                  Explore clothing →
                 </Link>
               </div>
             )}
+          </section>
+        </div>
+      </section>
+
+      {/* LUXE ACADEMY SECTION */}
+      <section
+        aria-labelledby="academy-heading"
+        className="bg-[#FAF7F2] px-4 py-8 sm:px-8 sm:py-10"
+      >
+        <div className="mx-auto grid max-w-page overflow-hidden rounded-2xl bg-[#190F0B] text-white shadow-sm sm:grid-cols-[0.8fr_1.2fr]">
+          <div className="relative min-h-[190px] sm:min-h-[250px]">
+            <Image
+              src="/academy1.jpg"
+              alt="Students practising hair techniques at Luxe Academy"
+              fill
+              sizes="(max-width: 640px) 100vw, 40vw"
+              className="object-cover"
+            />
+          </div>
+          <div className="flex flex-col justify-center p-5 sm:p-8 lg:p-10">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#D2A744]">
+              Dallian Luxe Hair Academy · Nairobi
+            </p>
+            <h2
+              id="academy-heading"
+              className="mt-2 font-serif text-2xl leading-tight sm:text-3xl"
+            >
+              Learn wig and hair extension skills
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/75">
+              Explore hands-on training designed to help you build practical
+              skills in wig styling or hair extensions.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link
+                href="/academy/wig-training"
+                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#D2A744] px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink transition hover:bg-[#e1ba5e] sm:text-[11px]"
+              >
+                Wig Training
+              </Link>
+              <Link
+                href="/academy/hair-extension-training"
+                className="inline-flex min-h-10 items-center justify-center rounded-lg border border-white/40 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white transition hover:bg-white/10 sm:text-[11px]"
+              >
+                Hair Extension Training
+              </Link>
+            </div>
           </div>
         </div>
       </section>

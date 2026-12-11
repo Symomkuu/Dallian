@@ -23,6 +23,8 @@ export const brand = {
 
 export const imagery = {
   hero: "/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg",
+  homepageClothing1: "/homepage1.jpg",
+  homepageClothing2: "/homepage2.jpg",
   categoryHumanHair: "/7944b14b-3fd0-4899-8dbf-c03571669315.jpg",
 
   categoryFutura: "/6cac8a29-06d2-466c-b5ea-c7d4d8d00223.jpg",

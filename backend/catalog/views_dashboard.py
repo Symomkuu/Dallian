@@ -7,11 +7,20 @@ from uuid import uuid4
 from django.conf import settings
 from django.db.models.deletion import ProtectedError
 from rest_framework import status, viewsets
+from rest_framework.exceptions import ValidationError
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from catalog.models import Category, HairStyle, Product, ProductColor, ProductImage, ProductSize
+from catalog.models import (
+    Category,
+    HairStyle,
+    Product,
+    ProductColor,
+    ProductImage,
+    ProductSize,
+    ProductType,
+)
 from catalog.serializers import (
     CategoryAdminSerializer,
     HairStyleAdminSerializer,
@@ -93,9 +102,19 @@ class ProtectedDestroyMixin:
 class CategoryViewSet(ProtectedDestroyMixin, viewsets.ModelViewSet):
     """Full CRUD for categories."""
 
-    queryset = Category.objects.all()
     serializer_class = CategoryAdminSerializer
     permission_classes = [IsStaffRole]
+
+    def get_queryset(self):
+        queryset = Category.objects.all()
+        product_type = self.request.query_params.get("product_type")
+        if product_type is not None:
+            if product_type not in ProductType.values:
+                raise ValidationError(
+                    {"product_type": "Use 'wig' or 'clothing'."}
+                )
+            queryset = queryset.filter(product_type=product_type)
+        return queryset
 
 
 class HairStyleViewSet(ProtectedDestroyMixin, viewsets.ModelViewSet):

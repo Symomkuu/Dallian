@@ -6,7 +6,16 @@
  * token to store in JS — the browser handles that via cookies automatically.
  */
 
-import type { Product, Category, HairStyle, Review } from '@/types';
+import type {
+  Product,
+  Category,
+  HairStyle,
+  ProductType,
+  Review,
+  BlogPost,
+  BlogCategory,
+  BlogStats,
+} from '@/types';
 
 export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
@@ -196,6 +205,10 @@ function patch<T>(path: string, body: unknown): Promise<T> {
   return request<T>(path, { method: 'PATCH', body: JSON.stringify(body) });
 }
 
+function put<T>(path: string, body?: unknown): Promise<T> {
+  return request<T>(path, { method: 'PUT', body: body ? JSON.stringify(body) : undefined });
+}
+
 function del<T>(path: string): Promise<T> {
   return request<T>(path, { method: 'DELETE' });
 }
@@ -276,6 +289,7 @@ export interface DashboardCategory {
   id: number;
   name: string;
   slug: string;
+  product_type: ProductType;
   image_url: string;
   is_active: boolean;
   sort_order: number;
@@ -328,6 +342,7 @@ export interface DashboardProduct {
   id: number;
   name: string;
   slug: string;
+  product_type: ProductType;
   category: number;
   hairstyle: number | null;
   sku: string;
@@ -355,12 +370,16 @@ export interface CloudinarySignature {
 
 // --- Dashboard: catalog endpoints ---
 
-export function fetchDashboardCategories() {
-  return get<DashboardCategory[]>('/api/dashboard/categories/');
+export function fetchDashboardCategories(productType?: ProductType) {
+  const query = productType ? `?product_type=${encodeURIComponent(productType)}` : '';
+  return get<DashboardCategory[]>(`/api/dashboard/categories/${query}`);
 }
 
-export function createDashboardCategory(name: string) {
-  return post<DashboardCategory>('/api/dashboard/categories/', { name });
+export function createDashboardCategory(name: string, productType: ProductType) {
+  return post<DashboardCategory>('/api/dashboard/categories/', {
+    name,
+    product_type: productType,
+  });
 }
 
 export function fetchDashboardHairStyles() {
@@ -382,6 +401,7 @@ export function fetchDashboardProduct(id: number | string) {
 export function createDashboardProduct(payload: {
   name: string;
   description?: string;
+  product_type: ProductType;
   category: number;
   hairstyle?: number | null;
   sku?: string;
@@ -416,6 +436,7 @@ export function updateDashboardProduct(
   payload: {
     name?: string;
     description?: string;
+    product_type?: ProductType;
     category?: number;
     hairstyle?: number | null;
     sku?: string;
@@ -507,7 +528,10 @@ export interface StoreCategory {
   id: number;
   name: string;
   slug: string;
+  product_type: ProductType;
   image_url: string;
+  seo_name?: string;
+  seo_description?: string;
 }
 
 export interface StoreHairStyle {
@@ -515,6 +539,8 @@ export interface StoreHairStyle {
   name: string;
   slug: string;
   logo_url: string;
+  seo_name?: string;
+  seo_description?: string;
 }
 
 export interface StoreProductImage {
@@ -529,6 +555,7 @@ export interface StoreProductListItem {
   id: number;
   name: string;
   slug: string;
+  product_type: ProductType;
   category: StoreCategory;
   hairstyle: StoreHairStyle | null;
   price: string;
@@ -569,6 +596,7 @@ export interface PaginatedResponse<T> {
 }
 
 export interface FetchProductsParams {
+  product_type?: ProductType;
   category?: string;
   hairstyle?: string;
   min_price?: number;
@@ -700,7 +728,9 @@ export function formatProductFromBackend(
   return {
     id: String(item.id),
     slug: item.slug,
+    sku: 'sku' in item && item.sku ? item.sku : undefined,
     name: item.name,
+    productType: item.product_type,
     category: (item.category?.name || item.category?.slug || 'Hair') as Category,
     categorySlug: item.category?.slug,
     style: (item.hairstyle?.name || '') as HairStyle,
@@ -733,6 +763,7 @@ export function formatProductFromBackend(
 
 export function fetchStoreProducts(params: FetchProductsParams = {}) {
   const query = new URLSearchParams();
+  if (params.product_type) query.set('product_type', params.product_type);
   if (params.category) query.set('category', params.category);
   if (params.hairstyle) query.set('hairstyle', params.hairstyle);
   if (params.min_price != null) query.set('min_price', String(params.min_price));
@@ -748,20 +779,34 @@ export function fetchStoreProducts(params: FetchProductsParams = {}) {
   return get<PaginatedResponse<StoreProductListItem>>(`/api/store/products/${qs ? `?${qs}` : ''}`);
 }
 
-export function fetchStoreFeaturedProducts() {
-  return fetchStoreProducts({ featured: true, page_size: 12 });
+export function fetchStoreFeaturedProducts(productType: ProductType) {
+  return fetchStoreProducts({
+    featured: true,
+    product_type: productType,
+    page_size: 6,
+  });
 }
 
 export function fetchStoreProductDetail(slug: string) {
   return get<StoreProductDetail>(`/api/store/products/${slug}/`);
 }
 
-export function fetchStoreCategories() {
-  return get<StoreCategory[]>('/api/store/categories/');
+export function fetchStoreCategories(productType: ProductType = 'wig') {
+  return get<StoreCategory[]>(
+    `/api/store/categories/?product_type=${encodeURIComponent(productType)}`
+  );
+}
+
+export function fetchStoreCategoryBySlug(slug: string) {
+  return get<StoreCategory>(`/api/store/categories/${slug}/`);
 }
 
 export function fetchStoreHairStyles() {
   return get<StoreHairStyle[]>('/api/store/hairstyles/');
+}
+
+export function fetchStoreHairStyleBySlug(slug: string) {
+  return get<StoreHairStyle>(`/api/store/hairstyles/${slug}/`);
 }
 
 export function createStoreProductReview(
@@ -1044,6 +1089,106 @@ export interface TopProductsAnalyticsResponse {
 export function adminFetchTopProducts() {
   return get<TopProductsAnalyticsResponse>('/api/orders/admin/top-products/');
 }
+
+// ── Blog / News API ──────────────────────────────────────────────────────────
+
+export interface BlogListResponse {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: BlogPost[];
+}
+
+export interface BlogListParams {
+  category?: string;
+  search?: string;
+  page?: number;
+  page_size?: number;
+}
+
+/** Public: Fetch published blog posts list. */
+export function fetchBlogPosts(params: BlogListParams = {}) {
+  const query = new URLSearchParams();
+  if (params.category) query.set('category', params.category);
+  if (params.search) query.set('search', params.search);
+  if (params.page != null) query.set('page', String(params.page));
+  if (params.page_size != null) query.set('page_size', String(params.page_size));
+  const qs = query.toString();
+  return get<BlogListResponse>(`/api/blog/posts/${qs ? `?${qs}` : ''}`);
+}
+
+/** Public: Fetch single blog post by slug. */
+export function fetchBlogPostBySlug(slug: string) {
+  return get<BlogPost>(`/api/blog/posts/${slug}/`);
+}
+
+/** Public: Fetch blog categories with active posts. */
+export function fetchBlogCategories() {
+  return get<BlogCategory[]>('/api/blog/categories/');
+}
+
+// ── Admin Blog Management API ────────────────────────────────────────────────
+
+export interface AdminBlogListParams {
+  category?: number | string;
+  status?: 'published' | 'draft' | 'all';
+  search?: string;
+  page?: number;
+  page_size?: number;
+}
+
+/** Admin: Fetch all blog posts (drafts & published) with filters. */
+export function adminFetchBlogPosts(params: AdminBlogListParams = {}) {
+  const query = new URLSearchParams();
+  if (params.category) query.set('category', String(params.category));
+  if (params.status && params.status !== 'all') query.set('status', params.status);
+  if (params.search) query.set('search', params.search);
+  if (params.page != null) query.set('page', String(params.page));
+  if (params.page_size != null) query.set('page_size', String(params.page_size));
+  const qs = query.toString();
+  return get<BlogListResponse>(`/api/dashboard/blogs/${qs ? `?${qs}` : ''}`);
+}
+
+/** Admin: Fetch single blog post by ID for editing. */
+export function adminFetchBlogPost(id: number | string) {
+  return get<BlogPost>(`/api/dashboard/blogs/${id}/`);
+}
+
+/** Admin: Create a new blog post. */
+export function adminCreateBlogPost(data: Partial<BlogPost>) {
+  return post<BlogPost>('/api/dashboard/blogs/', data);
+}
+
+/** Admin: Update an existing blog post. */
+export function adminUpdateBlogPost(id: number | string, data: Partial<BlogPost>) {
+  return put<BlogPost>(`/api/dashboard/blogs/${id}/`, data);
+}
+
+/** Admin: Delete a blog post. */
+export function adminDeleteBlogPost(id: number | string) {
+  return del<{ success: boolean }>(`/api/dashboard/blogs/${id}/`);
+}
+
+/** Admin: Fetch all blog categories for post creation. */
+export function adminFetchBlogCategories() {
+  return get<BlogCategory[]>('/api/dashboard/blogs/categories/');
+}
+
+/** Admin: Create a new blog category. */
+export function adminCreateBlogCategory(data: { name: string; description?: string }) {
+  return post<BlogCategory>('/api/dashboard/blogs/categories/', data);
+}
+
+/** Admin: Fetch blog summary metrics across entire store. */
+export function adminFetchBlogStats() {
+  return get<BlogStats>('/api/dashboard/blogs/stats/');
+}
+
+/** Storefront: Record view for blog post by slug. */
+export function recordBlogPostView(slug: string) {
+  return post<{ status: string }>(`/api/blog/posts/${slug}/view/`, {});
+}
+
 
 
 

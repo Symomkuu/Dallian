@@ -11,10 +11,10 @@ const columns = [
     heading: 'SHOP',
     links: [
       { label: 'Explore Categories', to: '/categories' },
-      { label: 'Human Hair', to: '/shop?category=human-hair' },
-      { label: 'Japanese Futura', to: '/shop?category=futura' },
-      { label: 'New Arrivals', to: '/shop?sort=newest' },
-      { label: 'Featured', to: '/shop?badge=featured' },
+      { label: 'Vietnamese Human Hair', to: '/categories/vietnamese-human-hair' },
+      { label: 'Japanese Futura Unit', to: '/categories/japanese-futura-unit' },
+      { label: 'Shop Wigs', to: '/shop' },
+      { label: 'Shop Outfits', to: '/shop/outfits' },
     ],
   },
   {
@@ -31,6 +31,8 @@ const columns = [
     heading: 'COMPANY',
     links: [
       { label: 'About Us', to: '/about' },
+      { label: 'Luxe Academy Training', to: '/academy' },
+      { label: 'Latest News & Blog', to: '/news' },
       { label: 'Track Order', to: '/track' },
       { label: 'Privacy Policy', to: '/privacy' },
       { label: 'Terms & Conditions', to: '/terms' },

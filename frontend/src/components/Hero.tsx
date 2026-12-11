@@ -7,7 +7,7 @@ import { imagery } from '../data/brand';
 import { LinkButton } from './ui/Button';
 
 const HERO_DESCRIPTION =
-  'Discover 100% virgin human hair and Japanese Futura wigs crafted to elevate your presence with timeless poise.';
+  'Shop premium wigs, human hair and curated clothing across Kenya.';
 
 function HeroTypewriter() {
   const [displayText, setDisplayText] = useState('');
@@ -57,14 +57,19 @@ function HeroTypewriter() {
 
 const heroSlides = [
   {
+    src: imagery.homepageClothing1,
+    alt: 'Clothing collection available at Dallian Luxe Hair',
+    position: 'object-center',
+  },
+  {
     src: imagery.hero,
     alt: 'Model wearing a long chestnut body wave wig from Dallian Luxe Hair Nairobi',
     position: 'object-[55%_center] md:object-[60%_center]',
   },
   {
-    src: imagery.care,
-    alt: 'Salon-grade luxury styling and wig care at Dallian Luxe Hair Studio',
-    position: 'object-[60%_30%]',
+    src: imagery.homepageClothing2,
+    alt: 'Curated outfits available at Dallian Luxe Hair',
+    position: 'object-center',
   },
   {
     src: imagery.categoryHumanHair,
@@ -152,11 +157,9 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="font-serif text-3xl leading-[1.1] text-[#FAF8F5] sm:text-5xl sm:leading-[1.08] lg:text-6xl"
           >
-            Luxury Hair.
+            Luxury Wigs &
             <br />
-            Effortless
-            <br />
-            Confidence.
+            Outfits in Kenya.
           </motion.h1>
 
           {/* Body Description with Typewriter Effect */}
@@ -179,8 +182,8 @@ export function Hero() {
             <LinkButton to="/shop" variant="gold" size="lg" className="shadow-lg hover:shadow-amber-400/20">
               Shop Wigs
             </LinkButton>
-            <LinkButton to="/categories" variant="onDark" size="lg" className="backdrop-blur-sm">
-              Explore Collection
+            <LinkButton to="/shop/outfits" variant="onDark" size="lg" className="backdrop-blur-sm">
+              Shop Outfits
             </LinkButton>
           </motion.div>
         </div>

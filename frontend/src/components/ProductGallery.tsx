@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { ChevronLeftIcon, ChevronRightIcon, ExpandIcon, XIcon } from 'lucide-react';
 import { cx } from '../utils/format';
@@ -25,12 +26,50 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
   }
   const [zoom, setZoom] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const expandButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const trigger = expandButtonRef.current;
+    closeButtonRef.current?.focus({ preventScroll: true });
+
+    return () => {
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [fullscreen]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setFullscreen(false);
-      if (event.key === 'ArrowRight') setActive((i) => (i + 1) % images.length);
-      if (event.key === 'ArrowLeft') setActive((i) => (i - 1 + images.length) % images.length);
+      if (event.key === 'Escape') {
+        setFullscreen(false);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        setActive((i) => (i + 1) % images.length);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        setActive((i) => (i - 1 + images.length) % images.length);
+      } else if (event.key === 'Tab') {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+
+        const buttons = Array.from(
+          dialog.querySelectorAll<HTMLButtonElement>('button:not([disabled])')
+        );
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (!first || !last) {
+          event.preventDefault();
+          dialog.focus();
+        } else if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     if (fullscreen) window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -40,7 +79,7 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
 
   return (
     <div key={name}>
-      <div className="relative overflow-hidden bg-cream-deep">
+      <div className="relative overflow-hidden rounded-2xl bg-cream-deep">
         <Image
           src={currentDisplayImage}
           alt={`${name} — view ${active + 1} of ${images.length}`}
@@ -57,10 +96,12 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
         />
         
         <button
+          ref={expandButtonRef}
           type="button"
           onClick={() => setFullscreen(true)}
           aria-label="View image fullscreen"
-          className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center bg-white/90 text-ink transition-colors duration-200 hover:bg-ink hover:text-gold">
+          aria-haspopup="dialog"
+          className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-ink transition-colors duration-200 hover:bg-ink hover:text-gold">
           
           <ExpandIcon width={16} height={16} />
         </button>
@@ -100,42 +141,52 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
       )}
 
       {fullscreen &&
-      <div className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/95 p-4">
-          <button
-          type="button"
-          onClick={() => setFullscreen(false)}
-          aria-label="Close fullscreen"
-          className="absolute right-5 top-5 p-2 text-cream/70 hover:text-cream">
-          
-            <XIcon width={24} height={24} />
-          </button>
-          <button
-          type="button"
-          onClick={() => setActive((i) => (i - 1 + images.length) % images.length)}
-          aria-label="Previous image"
-          className="absolute left-4 p-3 text-cream/70 hover:text-gold">
-          
-            <ChevronLeftIcon width={28} height={28} />
-          </button>
-          <Image
-            src={currentDisplayImage}
-            alt={`${name} — view ${active + 1}`}
-            width={1200}
-            height={1500}
-            className="max-h-[88vh] w-auto object-contain"
-            unoptimized
-          />
-        
-          <button
-          type="button"
-          onClick={() => setActive((i) => (i + 1) % images.length)}
-          aria-label="Next image"
-          className="absolute right-4 p-3 text-cream/70 hover:text-gold">
-          
-            <ChevronRightIcon width={28} height={28} />
-          </button>
-        </div>
-      }
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${name} image viewer`}
+            tabIndex={-1}
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/95 p-4"
+          >
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={() => setFullscreen(false)}
+              aria-label="Close fullscreen"
+              className="absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-[#8B3A2A] text-white shadow-lg transition-colors hover:bg-[#6f2e23] sm:right-6 sm:top-6"
+            >
+              <XIcon width={24} height={24} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setActive((i) => (i - 1 + images.length) % images.length)}
+              aria-label="Previous image"
+              className="absolute left-4 p-3 text-cream/70 hover:text-gold"
+            >
+              <ChevronLeftIcon width={28} height={28} />
+            </button>
+            <Image
+              src={currentDisplayImage}
+              alt={`${name} — view ${active + 1}`}
+              width={1200}
+              height={1500}
+              className="max-h-[88vh] w-auto object-contain"
+              unoptimized
+            />
+            <button
+              type="button"
+              onClick={() => setActive((i) => (i + 1) % images.length)}
+              aria-label="Next image"
+              className="absolute right-4 p-3 text-cream/70 hover:text-gold"
+            >
+              <ChevronRightIcon width={28} height={28} />
+            </button>
+          </div>,
+          document.body
+        )}
     </div>);
 
 }

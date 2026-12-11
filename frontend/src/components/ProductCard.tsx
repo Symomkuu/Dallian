@@ -23,6 +23,7 @@ export function ProductCard({ product, onQuickView, layout = 'grid' }: ProductCa
 
   const activeColorObj = product.colors?.find((c) => c.name === selectedColor) || product.colors?.[0];
   const displayedImage = activeColorObj?.image || product.images?.[0] || '/ee976c31-e0c9-4d59-a85f-bc2c81c58448.jpg';
+  const productTypeLabel = product.productType === 'clothing' ? 'outfit' : 'wig';
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -50,13 +51,13 @@ export function ProductCard({ product, onQuickView, layout = 'grid' }: ProductCa
   };
 
   return (
-    <article className="group flex h-full flex-col border border-stone-200 bg-white p-2.5 sm:p-4 transition-all duration-300 hover:shadow-md">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white p-2.5 transition-all duration-300 hover:shadow-md sm:p-4">
       {/* Image Container */}
-      <div className="relative overflow-hidden bg-stone-100">
+      <div className="relative overflow-hidden rounded-xl bg-stone-100">
         <Link to={`/product/${product.slug}`} aria-label={product.name} className="block">
           <Image
             src={displayedImage}
-            alt={`${product.name} — ${product.style || ''} wig modelled`}
+            alt={`${product.name} ${productTypeLabel}`}
             width={400}
             height={500}
             className="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -203,7 +204,7 @@ export function ProductCard({ product, onQuickView, layout = 'grid' }: ProductCa
               type="button"
               disabled={soldOut}
               onClick={handleAddToCart}
-              className="mt-3 sm:mt-4 flex w-full items-center justify-center gap-1.5 sm:gap-2 border border-black bg-white py-2 sm:py-3 text-[10px] sm:text-xs font-semibold uppercase tracking-wider sm:tracking-widest text-black transition-all hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:border-stone-200 disabled:text-stone-300 disabled:hover:bg-transparent"
+              className="mt-3 sm:mt-4 flex w-full items-center justify-center gap-1.5 sm:gap-2 rounded-xl border border-black bg-white py-2 sm:py-3 text-[10px] sm:text-xs font-semibold uppercase tracking-wider sm:tracking-widest text-black transition-all hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:border-stone-200 disabled:text-stone-300 disabled:hover:bg-transparent"
             >
               <ShoppingBagIcon width={13} height={13} className="shrink-0" />
               <span>{soldOut ? 'Notify Me' : 'Add To Cart'}</span>

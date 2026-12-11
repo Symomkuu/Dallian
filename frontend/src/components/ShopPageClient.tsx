@@ -9,7 +9,7 @@ import {
   SlidersHorizontal as SlidersHorizontalIcon,
 } from 'lucide-react';
 
-import type { Product } from '@/types';
+import type { Product, ProductType } from '@/types';
 import {
   fetchStoreProducts,
   fetchStoreCategories,
@@ -46,7 +46,9 @@ const heroImages = [
   '/shop-hero-3.jpg',
 ];
 
-function TypewriterText() {
+const outfitHeroImages = ['/landscapedress1.jpg', '/landscapedress.jpg', '/landscapedress2.jpg'];
+
+function TypewriterText({ text }: { text: string }) {
   const [displayText, setDisplayText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -54,12 +56,11 @@ function TypewriterText() {
     let timeout: NodeJS.Timeout;
 
     if (!isDeleting) {
-      if (displayText.length < SUBTITLE_TEXT.length) {
+      if (displayText.length < text.length) {
         timeout = setTimeout(() => {
-          setDisplayText(SUBTITLE_TEXT.slice(0, displayText.length + 1));
+          setDisplayText(text.slice(0, displayText.length + 1));
         }, 32);
       } else {
-        // Finished typing: wait 3.5 seconds before typing again
         timeout = setTimeout(() => {
           setIsDeleting(true);
         }, 3500);
@@ -67,10 +68,9 @@ function TypewriterText() {
     } else {
       if (displayText.length > 0) {
         timeout = setTimeout(() => {
-          setDisplayText(SUBTITLE_TEXT.slice(0, displayText.length - 1));
+          setDisplayText(text.slice(0, displayText.length - 1));
         }, 16);
       } else {
-        // Finished clearing: brief pause before restarting
         timeout = setTimeout(() => {
           setIsDeleting(false);
         }, 500);
@@ -78,11 +78,12 @@ function TypewriterText() {
     }
 
     return () => clearTimeout(timeout);
-  }, [displayText, isDeleting]);
+  }, [displayText, isDeleting, text]);
 
   return (
     <span className="relative inline">
-      <span>{displayText}</span>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">{displayText}</span>
       <span
         aria-hidden="true"
         className="inline-block w-[2px] h-[1em] ml-0.5 bg-gold align-baseline animate-pulse shadow-sm"
@@ -91,34 +92,89 @@ function TypewriterText() {
   );
 }
 
-function ShopHero() {
-  const [active, setActive] = useState(0);
+function WordRevealText({ text }: { text: string }) {
+  const words = text.split(' ');
+  const wordCount = words.length;
+  const [visibleWords, setVisibleWords] = useState(0);
 
   useEffect(() => {
-    if (heroImages.length <= 1) return;
+    let nextWord = 0;
+    let timeout: NodeJS.Timeout;
 
-    // Fast carousel interval (2800ms)
+    const revealNextWord = () => {
+      timeout = setTimeout(() => {
+        if (nextWord === wordCount) {
+          setVisibleWords(0);
+          nextWord = 0;
+        } else {
+          setVisibleWords(nextWord + 1);
+          nextWord += 1;
+        }
+
+        revealNextWord();
+      }, nextWord === wordCount ? 2500 : 220);
+    };
+
+    revealNextWord();
+    return () => clearTimeout(timeout);
+  }, [text, wordCount]);
+
+  return (
+    <span className="relative inline">
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {words.map((word, index) => (
+          <span
+            key={`${word}-${index}`}
+            className={`inline-block ${
+              index < visibleWords
+                ? 'animate-outfit-word-reveal'
+                : 'outfit-word-hidden'
+            } ${
+              index < words.length - 1 ? 'mr-[0.3em]' : ''
+            }`}
+          >
+            {word}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+function ShopHero({ productType }: { productType: ProductType }) {
+  const [active, setActive] = useState(0);
+  const displayImages = productType === 'wig' ? heroImages : outfitHeroImages;
+  const subtitle =
+    productType === 'wig'
+      ? SUBTITLE_TEXT
+      : 'Explore carefully chosen outfits for everyday confidence, special occasions, and everything in between.';
+
+  useEffect(() => {
+    if (displayImages.length <= 1) return;
+
     const id = setInterval(() => {
-      setActive((prev) => (prev + 1) % heroImages.length);
+      setActive((prev) => (prev + 1) % displayImages.length);
     }, 2800);
 
     return () => clearInterval(id);
-  }, []);
+  }, [displayImages.length]);
 
+  const activeImage = displayImages.length ? active % displayImages.length : 0;
   return (
     <section className="relative isolate flex h-[260px] items-center overflow-hidden bg-ink sm:h-[320px] lg:h-[380px]">
       {/* Carousel slides */}
-      {heroImages.map((src, index) => (
+      {displayImages.map((src, index) => (
         <div
           key={src}
           className="absolute inset-0"
         >
           <Image
             src={src}
-            alt=""
+            alt={productType === 'clothing' ? 'Clothing collection' : ''}
             fill
             className={`object-cover object-[70%_20%] transition-opacity duration-700 ease-in-out ${
-              index === active ? 'opacity-100' : 'opacity-0'
+              index === activeImage ? 'opacity-100' : 'opacity-0'
             }`}
           />
         </div>
@@ -132,31 +188,35 @@ function ShopHero() {
           <div className="mb-2 flex items-center justify-end gap-2 sm:mb-3 sm:gap-3">
             <span className="h-px w-6 bg-gold sm:w-10" />
             <span className="text-[10px] font-medium tracking-[0.25em] text-white/85 sm:text-xs sm:tracking-[0.3em]">
-              CROWN OF DISTINCTION
+              {productType === 'wig' ? 'CROWN OF DISTINCTION' : 'THE OUTFIT EDIT'}
             </span>
           </div>
 
           <h1 className="font-serif text-2xl italic leading-[1.15] text-white sm:text-3xl lg:text-5xl animate-hero-land">
-            The Art of Unspoken Elegance
+            {productType === 'wig' ? 'The Art of Unspoken Elegance' : 'Shop Clothes & Outfits in Kenya'}
           </h1>
 
           <p className="mt-2 text-xs leading-relaxed text-white/85 sm:mt-3 sm:text-base min-h-[3.6rem] sm:min-h-[3rem]">
-            <TypewriterText />
+            {productType === 'clothing' ? (
+              <WordRevealText text={subtitle} />
+            ) : (
+              <TypewriterText text={subtitle} />
+            )}
           </p>
         </div>
       </div>
 
       {/* Carousel dots */}
-      {heroImages.length > 1 && (
+      {displayImages.length > 1 && (
         <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-2 sm:bottom-4">
-          {heroImages.map((src, index) => (
+          {displayImages.map((src, index) => (
             <button
               key={src}
               type="button"
               aria-label={`Show slide ${index + 1}`}
               onClick={() => setActive(index)}
               className={`h-1.5 rounded-full transition-all ${
-                index === active ? 'w-6 bg-gold' : 'w-1.5 bg-white/50'
+                index === activeImage ? 'w-6 bg-gold' : 'w-1.5 bg-white/50'
               }`}
             />
           ))}
@@ -166,21 +226,33 @@ function ShopHero() {
   );
 }
 
-export function ShopPageClient() {
+export function ShopPageClient({
+  productType,
+  initialProducts,
+}: {
+  productType: ProductType;
+  initialProducts?: Product[];
+}) {
   const searchParams = useSearchParams();
 
   const query = searchParams.get('q') ?? '';
   const badge = searchParams.get('badge');
   const categoryParam = searchParams.get('category');
-  const styleParam = searchParams.get('style');
+  const styleParam = productType === 'wig' ? searchParams.get('style') : null;
+  const shopPath = productType === 'wig' ? '/shop' : '/shop/outfits';
+  const hasInitialProducts = initialProducts !== undefined;
 
   // Interactive filter state synchronized with URL parameters
-  const [prevParams, setPrevParams] = useState({ categoryParam, styleParam });
+  const [prevParams, setPrevParams] = useState({ categoryParam, styleParam, productType });
   const [userFilters, setUserFilters] = useState<FilterState | null>(null);
 
   // If search params changed externally, reset user override during render (official React pattern)
-  if (prevParams.categoryParam !== categoryParam || prevParams.styleParam !== styleParam) {
-    setPrevParams({ categoryParam, styleParam });
+  if (
+    prevParams.categoryParam !== categoryParam ||
+    prevParams.styleParam !== styleParam ||
+    prevParams.productType !== productType
+  ) {
+    setPrevParams({ categoryParam, styleParam, productType });
     setUserFilters(null);
   }
 
@@ -212,20 +284,25 @@ export function ShopPageClient() {
 
   const [sort, setSort] = useState(searchParams.get('sort') ?? 'featured');
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [productList, setProductList] = useState<Product[]>([]);
+  const [productList, setProductList] = useState<Product[]>(() => initialProducts ?? []);
   const [categories, setCategories] = useState<StoreCategory[]>([]);
   const [hairstyles, setHairStyles] = useState<StoreHairStyle[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!hasInitialProducts);
+  const [loadedProductType, setLoadedProductType] = useState<ProductType | null>(
+    hasInitialProducts ? productType : null
+  );
   const [loadError, setLoadError] = useState<string | null>(null);
+  const isLoading = loading || loadedProductType !== productType;
+  const currentLoadError = loadedProductType === productType ? loadError : null;
 
   const loadData = React.useCallback(() => {
     setLoading(true);
     setLoadError(null);
 
     Promise.all([
-      fetchStoreCategories().catch(() => []),
-      fetchStoreHairStyles().catch(() => []),
-      fetchStoreProducts({ page_size: 100 }),
+      fetchStoreCategories(productType).catch(() => []),
+      productType === 'wig' ? fetchStoreHairStyles().catch(() => []) : Promise.resolve([]),
+      fetchStoreProducts({ product_type: productType, page_size: 100 }),
     ])
       .then(([cats, styles, productsRes]) => {
         if (Array.isArray(cats)) {
@@ -249,20 +326,27 @@ export function ShopPageClient() {
         });
       })
       .finally(() => {
+        setLoadedProductType(productType);
         setLoading(false);
       });
-  }, []);
+  }, [productType]);
 
   useEffect(() => {
     let active = true;
 
+    const productsRequest =
+      initialProducts === undefined
+        ? fetchStoreProducts({ product_type: productType, page_size: 100 })
+        : Promise.resolve(null);
+
     Promise.all([
-      fetchStoreCategories().catch(() => []),
-      fetchStoreHairStyles().catch(() => []),
-      fetchStoreProducts({ page_size: 100 }),
+      fetchStoreCategories(productType).catch(() => []),
+      productType === 'wig' ? fetchStoreHairStyles().catch(() => []) : Promise.resolve([]),
+      productsRequest,
     ])
       .then(([cats, styles, productsRes]) => {
         if (!active) return;
+        setLoadError(null);
         if (Array.isArray(cats)) {
           setCategories(cats);
         }
@@ -286,13 +370,14 @@ export function ShopPageClient() {
       })
       .finally(() => {
         if (!active) return;
+        setLoadedProductType(productType);
         setLoading(false);
       });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialProducts, productType]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -424,7 +509,7 @@ export function ShopPageClient() {
 
   return (
     <>
-      <ShopHero />
+      <ShopHero productType={productType} />
 
       <div className="mx-auto max-w-page gap-8 px-4 pb-8 sm:gap-10 sm:px-8 sm:pb-10 lg:flex lg:pb-14">
         <aside className="hidden w-72 shrink-0 lg:block">
@@ -435,6 +520,8 @@ export function ShopPageClient() {
               resultCount={results.length}
               availableCategories={categories}
               availableHairStyles={hairstyles}
+              showHairStyles={productType === 'wig'}
+              showDefaultCategories={productType === 'wig'}
             />
           </div>
         </aside>
@@ -465,7 +552,7 @@ export function ShopPageClient() {
             />
           </div>
 
-          {!loading && loadError && productList.length === 0 ? (
+          {!isLoading && currentLoadError && results.length === 0 ? (
             <div className="flex flex-col items-center justify-center border border-dashed border-ink/15 bg-white px-6 py-14 text-center sm:px-8 sm:py-16">
               <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-red-200 bg-red-50 text-red-600">
                 <AlertCircleIcon width={24} height={24} />
@@ -483,7 +570,7 @@ export function ShopPageClient() {
                 Retry Loading
               </Button>
             </div>
-          ) : !loading && results.length === 0 ? (
+          ) : !isLoading && results.length === 0 ? (
             <div className="flex flex-col items-center justify-center border border-dashed border-ink/15 bg-white px-6 py-14 text-center sm:px-8 sm:py-16">
               <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-gold/40 text-chestnut">
                 <SearchXIcon width={22} height={22} />
@@ -502,14 +589,14 @@ export function ShopPageClient() {
                 className="mt-7"
                 onClick={() => {
                   setFilters(emptyFilters);
-                  window.history.replaceState(null, '', '/shop');
+                  window.history.replaceState(null, '', shopPath);
                 }}
               >
                 Clear Filters
               </Button>
             </div>
           ) : (
-            <ProductGrid products={results} loading={loading} />
+            <ProductGrid products={results} loading={isLoading} />
           )}
         </div>
       </div>
@@ -531,6 +618,8 @@ export function ShopPageClient() {
               resultCount={results.length}
               availableCategories={categories}
               availableHairStyles={hairstyles}
+              showHairStyles={productType === 'wig'}
+              showDefaultCategories={productType === 'wig'}
             />
 
             <Button
