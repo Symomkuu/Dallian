@@ -16,6 +16,7 @@ import {
 import { useStore } from '@/contexts/StoreContext';
 import { cx, formatKsh } from '@/utils/format';
 import InlineAddPanel from '@/components/admin/InlineAddPanel';
+import VariantImagePicker, { type VariantPickerImage } from '@/components/admin/VariantImagePicker';
 import { uploadImageToCloudinary } from '@/utils/cloudinary';
 import {
   cleanImageUrl,
@@ -45,8 +46,16 @@ interface ExistingImage {
 }
 
 interface NewImagePreview {
+  id: string;
   file: File;
   url: string;
+}
+
+function createLocalImageId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `local-${crypto.randomUUID()}`;
+  }
+  return `local-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
 interface SizeVariantInput {
@@ -55,7 +64,6 @@ interface SizeVariantInput {
   price: string;
   previous_price?: string;
   stock_quantity: string;
-  image_ref?: string | null;
   is_active?: boolean;
 }
 
@@ -110,6 +118,7 @@ export default function EditProductPage() {
   const [removedImageIds, setRemovedImageIds] = useState<number[]>([]);
   const [newImages, setNewImages] = useState<NewImagePreview[]>([]);
   const [primaryImageRef, setPrimaryImageRef] = useState<string>('');
+  const createdObjectUrlsRef = useRef<Set<string>>(new Set());
 
   // ── Pricing & Stock ──────────────────────────────────────────────────────
   const [price, setPrice] = useState('');
@@ -247,12 +256,16 @@ export default function EditProductPage() {
       .finally(() => setLoadingProduct(false));
   }, [productId, pushToast, router]);
 
-  // Revoke object URLs on unmount
+  // Revoke object URLs only on unmount (not when newImages array updates)
   useEffect(() => {
-    return () => newImages.forEach((img) => URL.revokeObjectURL(img.url));
-  }, [newImages]);
+    const urls = createdObjectUrlsRef.current;
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.clear();
+    };
+  }, []);
 
-  // Combined photo list for variant dropdowns and preview
+  // Combined photo list for variant picker and preview
   const allActiveImages = [
     ...existingImages
       .filter((img) => !removedImageIds.includes(img.id))
@@ -261,17 +274,31 @@ export default function EditProductPage() {
         id: img.id,
         url: img.url,
         isNew: false as const,
-        newIndex: null as number | null,
+        localId: null as string | null,
       })),
-    ...newImages.map((img, idx) => ({
-      ref: `new-${idx}`,
+    ...newImages.map((img) => ({
+      ref: img.id,
       id: null as number | null,
       url: img.url,
       isNew: true as const,
       file: img.file,
-      newIndex: idx as number | null,
+      localId: img.id as string | null,
     })),
   ];
+
+  const effectivePrimaryRef = allActiveImages.some(
+    (img) => img.ref === primaryImageRef
+  )
+    ? primaryImageRef
+    : (allActiveImages[0]?.ref ?? '');
+
+  const pickerImages: VariantPickerImage[] = allActiveImages.map((img, idx) => ({
+    ref: img.ref,
+    url: img.url,
+    label: `Photo #${idx + 1}`,
+    isNew: img.isNew,
+    isPrimary: img.ref === effectivePrimaryRef,
+  }));
 
   // ── Category add ─────────────────────────────────────────────────────────
   const handleCategorySelectChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -346,30 +373,53 @@ export default function EditProductPage() {
   };
 
   // ── Image Handling ────────────────────────────────────────────────────────
-  const handleFiles = (fileList: FileList | null) => {
-    if (!fileList) return;
-    const next = Array.from(fileList).map((file) => ({
-      file,
-      url: URL.createObjectURL(file),
-    }));
+  const handleFiles = (fileList: FileList | null): string | null => {
+    if (!fileList || fileList.length === 0) return null;
+    const next = Array.from(fileList).map((file) => {
+      const url = URL.createObjectURL(file);
+      createdObjectUrlsRef.current.add(url);
+      return {
+        id: createLocalImageId(),
+        file,
+        url,
+      };
+    });
     setNewImages((prev) => [...prev, ...next]);
+    setErrors((prev) => {
+      if (!prev.images) return prev;
+      const copy = { ...prev };
+      delete copy.images;
+      return copy;
+    });
+    return next[0]?.id ?? null;
   };
 
   const handleRemoveExistingImage = (id: number) => {
-    setRemovedImageIds((prev) => [...prev, id]);
-    if (primaryImageRef === `existing-${id}`) {
-      const remaining = allActiveImages.filter((img) => img.ref !== `existing-${id}`);
+    const removedRef = `existing-${id}`;
+    setRemovedImageIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setColors((prev) =>
+      prev.map((c) => (c.image_ref === removedRef ? { ...c, image_ref: null } : c))
+    );
+    if (primaryImageRef === removedRef) {
+      const remaining = allActiveImages.filter((img) => img.ref !== removedRef);
       setPrimaryImageRef(remaining.length > 0 ? remaining[0].ref : '');
     }
   };
 
-  const handleRemoveNewImage = (index: number) => {
+  const handleRemoveNewImage = (localId: string) => {
     setNewImages((prev) => {
-      URL.revokeObjectURL(prev[index].url);
-      return prev.filter((_, i) => i !== index);
+      const target = prev.find((img) => img.id === localId);
+      if (target) {
+        URL.revokeObjectURL(target.url);
+        createdObjectUrlsRef.current.delete(target.url);
+      }
+      return prev.filter((img) => img.id !== localId);
     });
-    if (primaryImageRef === `new-${index}`) {
-      const remaining = allActiveImages.filter((img) => img.ref !== `new-${index}`);
+    setColors((prev) =>
+      prev.map((c) => (c.image_ref === localId ? { ...c, image_ref: null } : c))
+    );
+    if (primaryImageRef === localId) {
+      const remaining = allActiveImages.filter((img) => img.ref !== localId);
       setPrimaryImageRef(remaining.length > 0 ? remaining[0].ref : '');
     }
   };
@@ -389,7 +439,6 @@ export default function EditProductPage() {
         price: price || '',
         previous_price: compareAtPrice || '',
         stock_quantity: '10',
-        image_ref: null,
         is_active: true,
       },
     ]);
@@ -415,7 +464,7 @@ export default function EditProductPage() {
         id: Math.random().toString(36).substring(2, 9),
         name: '',
         hex_code: '#000000',
-        image_ref: allActiveImages.length > 0 ? allActiveImages[0].ref : null,
+        image_ref: null,
         stock_quantity: '10',
         price: '',
         is_active: true,
@@ -487,14 +536,16 @@ export default function EditProductPage() {
         })
       );
 
-      // 2. Upload any new images to Cloudinary and register with backend
+      // 2. Upload any new staged images to Cloudinary only when saving changes
       const uploadedMap = new Map<string, { id: number; url: string }>();
+      const baseSortOrder =
+        existingImages.reduce((max, img) => Math.max(max, img.sort_order ?? 0), 0) + 1;
 
       for (let i = 0; i < newImages.length; i++) {
         const item = newImages[i];
         try {
           const uploaded = await uploadImageToCloudinary(item.file);
-          const isPrimary = primaryImageRef === `new-${i}`;
+          const isPrimary = effectivePrimaryRef === item.id;
           const createdImg = await createDashboardProductImage({
             product: Number(productId),
             image_url: uploaded.secureUrl,
@@ -502,22 +553,26 @@ export default function EditProductPage() {
             width: uploaded.width,
             height: uploaded.height,
             format: uploaded.format,
-            sort_order: 10 + i,
+            sort_order: baseSortOrder + i,
             is_primary: isPrimary,
           });
-          uploadedMap.set(`new-${i}`, { id: createdImg.id, url: createdImg.image_url });
-        } catch {
-          // If upload fails, proceed with others
+          uploadedMap.set(item.id, { id: createdImg.id, url: createdImg.image_url });
+        } catch (uploadErr) {
+          const detail =
+            uploadErr instanceof Error ? uploadErr.message : 'Upload failed.';
+          throw new Error(`Failed to upload "${item.file.name}": ${detail}`);
         }
       }
 
-      // 3. If an existing image was chosen as primary, make sure it is set as primary
-      if (primaryImageRef.startsWith('existing-')) {
-        const existingId = Number(primaryImageRef.replace('existing-', ''));
-        try {
-          await setPrimaryDashboardProductImage(existingId);
-        } catch {
-          // Ignore if already primary
+      // 3. If an existing active image was chosen as primary, make sure it is set as primary
+      if (effectivePrimaryRef.startsWith('existing-')) {
+        const existingId = Number(effectivePrimaryRef.replace('existing-', ''));
+        if (!removedImageIds.includes(existingId)) {
+          try {
+            await setPrimaryDashboardProductImage(existingId);
+          } catch {
+            // Ignore if already primary
+          }
         }
       }
 
@@ -526,14 +581,18 @@ export default function EditProductPage() {
         .filter((c) => c.name.trim().length > 0)
         .map((c, index) => {
           let imageId: number | null = null;
-          let imageUrl: string | null = null;
+          let imageUrl = '';
 
           if (c.image_ref) {
             if (c.image_ref.startsWith('existing-')) {
               const id = Number(c.image_ref.replace('existing-', ''));
-              imageId = id;
-              const found = existingImages.find((img) => img.id === id);
-              if (found) imageUrl = found.url;
+              if (!removedImageIds.includes(id)) {
+                const found = existingImages.find((img) => img.id === id);
+                if (found) {
+                  imageId = id;
+                  imageUrl = found.url;
+                }
+              }
             } else if (uploadedMap.has(c.image_ref)) {
               const uploaded = uploadedMap.get(c.image_ref)!;
               imageId = uploaded.id;
@@ -599,7 +658,7 @@ export default function EditProductPage() {
 
   // Primary preview image
   const primaryDisplayImage =
-    allActiveImages.find((img) => img.ref === primaryImageRef)?.url ||
+    allActiveImages.find((img) => img.ref === effectivePrimaryRef)?.url ||
     allActiveImages[0]?.url ||
     '';
 
@@ -925,7 +984,7 @@ export default function EditProductPage() {
           <div className="border-b border-slate-100 pb-4">
             <h2 className="font-serif text-xl font-normal text-slate-900">Product Images</h2>
             <p className="mt-1 text-xs text-slate-500">
-              Manage existing photos or upload new high-resolution images. Click a photo to set as primary cover.
+              Manage existing photos or stage new images. New photos stay local and are uploaded to Cloudinary when you click Save Changes.
             </p>
           </div>
 
@@ -938,7 +997,7 @@ export default function EditProductPage() {
             </div>
             <div>
               <p className="text-sm font-semibold text-slate-900">
-                Click or drag images here to upload more photos
+                Click or drag images here to stage more photos
               </p>
               <p className="mt-1 text-xs text-slate-400">
                 Supports JPG, PNG, WEBP. High resolution recommended.
@@ -950,7 +1009,10 @@ export default function EditProductPage() {
               accept="image/*"
               multiple
               className="sr-only"
-              onChange={(e) => handleFiles(e.target.files)}
+              onChange={(e) => {
+                handleFiles(e.target.files);
+                e.target.value = '';
+              }}
             />
           </label>
           {errors.images && <p className="text-xs font-medium text-red-600">{errors.images}</p>}
@@ -962,13 +1024,13 @@ export default function EditProductPage() {
                   Active Catalogue Photos ({allActiveImages.length})
                 </p>
                 <p className="text-[11px] text-slate-400">
-                  Star an image to make it the primary cover
+                  Click Make Primary to set the main cover photo
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5">
                 {allActiveImages.map((image, index) => {
-                  const isPrimary = image.ref === primaryImageRef || (!primaryImageRef && index === 0);
+                  const isPrimary = image.ref === effectivePrimaryRef;
                   return (
                     <div
                       key={image.ref}
@@ -981,7 +1043,9 @@ export default function EditProductPage() {
                         src={image.url}
                         alt=""
                         fill
+                        sizes="(max-width: 640px) 50vw, 20vw"
                         className="object-cover transition-transform group-hover:scale-105"
+                        unoptimized
                       />
 
                       {/* Primary Badge or Set Primary Button */}
@@ -1004,7 +1068,7 @@ export default function EditProductPage() {
                         type="button"
                         onClick={() =>
                           image.isNew
-                            ? handleRemoveNewImage(image.newIndex!)
+                            ? handleRemoveNewImage(image.localId!)
                             : handleRemoveExistingImage(image.id!)
                         }
                         className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-lg bg-white/95 text-xs text-red-600 opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 hover:bg-red-50"
@@ -1277,9 +1341,6 @@ export default function EditProductPage() {
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                           {colors.map((c) => {
-                            const linkedImg = allActiveImages.find(
-                              (img) => img.ref === c.image_ref
-                            );
                             return (
                               <tr key={c.id} className="hover:bg-slate-50/50">
                                 <td className="p-3">
@@ -1307,39 +1368,14 @@ export default function EditProductPage() {
                                   </div>
                                 </td>
                                 <td className="p-3">
-                                  {allActiveImages.length > 0 ? (
-                                    <div className="flex items-center gap-2">
-                                      <select
-                                        value={c.image_ref || ''}
-                                        onChange={(e) =>
-                                          handleUpdateColor(
-                                            c.id,
-                                            'image_ref',
-                                            e.target.value === '' ? null : e.target.value
-                                          )
-                                        }
-                                        className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs focus:border-slate-800 focus:outline-none"
-                                      >
-                                        <option value="">No linked photo</option>
-                                        {allActiveImages.map((img, i) => (
-                                          <option key={img.ref} value={img.ref}>
-                                            Photo #{i + 1} {img.isNew ? '(New)' : ''}
-                                          </option>
-                                        ))}
-                                      </select>
-                                      {linkedImg && (
-                                        <Image
-                                          src={linkedImg.url}
-                                          alt=""
-                                          width={24}
-                                          height={24}
-                                          className="rounded-md object-cover border border-slate-200"
-                                        />
-                                      )}
-                                    </div>
-                                  ) : (
-                                    <span className="text-[11px] text-slate-400">None available</span>
-                                  )}
+                                  <VariantImagePicker
+                                    images={pickerImages}
+                                    selectedRef={c.image_ref}
+                                    onSelect={(ref) =>
+                                      handleUpdateColor(c.id, 'image_ref', ref)
+                                    }
+                                    onAddFiles={(files) => handleFiles(files)}
+                                  />
                                 </td>
                                 <td className="p-3">
                                   <input
@@ -1419,7 +1455,9 @@ export default function EditProductPage() {
                         src={primaryDisplayImage}
                         alt={name}
                         fill
+                        sizes="(max-width: 768px) 100vw, 400px"
                         className="object-cover"
+                        unoptimized
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">
