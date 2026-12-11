@@ -266,7 +266,11 @@ export default function EditProductPage() {
   }, []);
 
   // Combined photo list for variant picker and preview
-  const allActiveImages = [
+  type ActiveImageItem =
+    | { ref: string; id: number; url: string; isNew: false }
+    | { ref: string; localId: string; file: File; url: string; isNew: true };
+
+  const allActiveImages: ActiveImageItem[] = [
     ...existingImages
       .filter((img) => !removedImageIds.includes(img.id))
       .map((img) => ({
@@ -274,15 +278,13 @@ export default function EditProductPage() {
         id: img.id,
         url: img.url,
         isNew: false as const,
-        localId: null as string | null,
       })),
     ...newImages.map((img) => ({
       ref: img.id,
-      id: null as number | null,
+      localId: img.id,
+      file: img.file,
       url: img.url,
       isNew: true as const,
-      file: img.file,
-      localId: img.id as string | null,
     })),
   ];
 
@@ -593,10 +595,12 @@ export default function EditProductPage() {
                   imageUrl = found.url;
                 }
               }
-            } else if (uploadedMap.has(c.image_ref)) {
-              const uploaded = uploadedMap.get(c.image_ref)!;
-              imageId = uploaded.id;
-              imageUrl = uploaded.url;
+            } else {
+              const uploaded = uploadedMap.get(c.image_ref);
+              if (uploaded) {
+                imageId = uploaded.id;
+                imageUrl = uploaded.url;
+              }
             }
           }
 
@@ -1068,8 +1072,8 @@ export default function EditProductPage() {
                         type="button"
                         onClick={() =>
                           image.isNew
-                            ? handleRemoveNewImage(image.localId!)
-                            : handleRemoveExistingImage(image.id!)
+                            ? handleRemoveNewImage(image.localId)
+                            : handleRemoveExistingImage(image.id)
                         }
                         className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-lg bg-white/95 text-xs text-red-600 opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 hover:bg-red-50"
                         aria-label="Remove image"

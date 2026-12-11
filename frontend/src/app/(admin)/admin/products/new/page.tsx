@@ -693,8 +693,8 @@ function NewProductForm() {
             colors: validColors.map((c) => ({
               ...c.payload,
               image:
-                c.sourceRef && productImageIdByRef.has(c.sourceRef)
-                  ? productImageIdByRef.get(c.sourceRef)!
+                c.sourceRef !== null
+                  ? (productImageIdByRef.get(c.sourceRef) ?? null)
                   : null,
             })),
           });
