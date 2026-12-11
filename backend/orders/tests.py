@@ -2,9 +2,11 @@
 
 from decimal import Decimal
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.core import mail
+from django.test import TestCase, override_settings
 from rest_framework import status
 from rest_framework.test import APIClient
+from unittest.mock import patch
 
 from catalog.models import Category, Product
 from catalog.services import assign_slug
@@ -15,8 +17,13 @@ from users.cookies import ACCESS_COOKIE
 User = get_user_model()
 
 
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    DEFAULT_FROM_EMAIL="orders@dallian.online",
+)
 class CheckoutTests(TestCase):
     def setUp(self):
+        mail.outbox = []
         self.client = APIClient()
         self.category = Category(name="Human Hair Wigs")
         assign_slug(self.category)
@@ -75,6 +82,39 @@ class CheckoutTests(TestCase):
         # Inventory was decremented from 10 to 8
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock_quantity, 8)
+
+    def test_guest_checkout_sends_branded_order_confirmation(self):
+        response = self.client.post(
+            "/api/orders/checkout/",
+            self._sample_payload(),
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(response.data["confirmation_email_sent"])
+        self.assertEqual(len(mail.outbox), 1)
+
+        confirmation = mail.outbox[0]
+        self.assertEqual(confirmation.to, ["amina@example.com"])
+        self.assertIn(response.data["order_number"], confirmation.subject)
+        self.assertIn("Luxury Silk Straight", confirmation.body)
+        self.assertIn("KSh 50,000", confirmation.body)
+        self.assertIn("KSh 50,300", confirmation.body)
+        self.assertEqual(len(confirmation.alternatives), 1)
+        self.assertIn("DALLIAN LUXE HAIR", confirmation.alternatives[0].content)
+        self.assertIn("KSh 50,300", confirmation.alternatives[0].content)
+
+    @patch("orders.emails.EmailMultiAlternatives.send", return_value=0)
+    def test_checkout_succeeds_and_reports_when_email_is_not_sent(self, _mock_send):
+        response = self.client.post(
+            "/api/orders/checkout/",
+            self._sample_payload(),
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertFalse(response.data["confirmation_email_sent"])
+        self.assertEqual(Order.objects.count(), 1)
 
     def test_authenticated_checkout_links_user(self):
         """Authenticated users have their orders linked to their User account."""

@@ -187,6 +187,7 @@ export default function CheckoutPage() {
         email: orderRes.customer_email,
         placedAt: orderRes.created_at.slice(0, 10),
         total: parseFloat(orderRes.total_amount),
+        confirmationEmailSent: orderRes.confirmation_email_sent,
         status: 'Pending',
         paymentMethod: orderRes.payment_method_display,
         paymentStatus: 'Awaiting Payment',

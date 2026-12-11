@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '@/contexts/StoreContext';
 import { formatKsh } from '@/utils/format';
+import { brand } from '@/data/brand';
 
 export default function OrderConfirmedPage() {
   const { lastOrder, user } = useStore();
@@ -78,8 +79,24 @@ export default function OrderConfirmedPage() {
             </h1>
 
             <p className="mt-1 text-xs sm:text-sm text-ink/65 max-w-lg mx-auto">
-              Your order has been recorded. A confirmation receipt has been sent to{' '}
-              <strong className="text-ink">{lastOrder.email}</strong>.
+              Your order has been recorded.{' '}
+              {lastOrder.confirmationEmailSent ? (
+                <>
+                  A confirmation receipt has been sent to{' '}
+                  <strong className="text-ink">{lastOrder.email}</strong>.
+                </>
+              ) : (
+                <>
+                  We couldn&apos;t send a confirmation email. Please contact{' '}
+                  <a
+                    href={`mailto:${brand.email}`}
+                    className="font-semibold text-[#8B3A2A] underline"
+                  >
+                    {brand.email}
+                  </a>{' '}
+                  with your order reference.
+                </>
+              )}
             </p>
 
             {/* Order Reference Pill */}

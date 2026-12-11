@@ -16,6 +16,7 @@ from orders.serializers import (
     OrderDetailSerializer,
     OrderListSerializer,
 )
+from orders.emails import send_order_confirmation_email
 from orders.services import get_unified_customers, process_checkout
 from users.authentication import CookieJWTAuthentication, enforce_csrf
 from users.cookies import ACCESS_COOKIE
@@ -52,8 +53,10 @@ class CheckoutView(APIView):
 
         user = request.user if getattr(request, "user", None) and request.user.is_authenticated else None
         order = process_checkout(serializer.validated_data, user=user)
+        confirmation_email_sent = send_order_confirmation_email(order)
 
         response_data = OrderDetailSerializer(order).data
+        response_data["confirmation_email_sent"] = confirmation_email_sent
         return Response(response_data, status=status.HTTP_201_CREATED)
 
 

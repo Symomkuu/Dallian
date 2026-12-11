@@ -1,0 +1,43 @@
+DALLIAN LUXE HAIR
+Smart Choices for Luxury Looks
+
+Order received
+
+Hello {{ order.customer_name }},
+
+We’ve received your order. Our team will keep you updated as it moves forward. This email is your order receipt; payment may still be awaiting confirmation.
+
+Order reference: {{ order.order_number }}
+Placed: {{ order.created_at|date:"j F Y, g:i A" }}
+
+YOUR ITEMS
+{% for line in line_items %}
+{{ line.item.product_name }}
+{% if line.item.selected_size %}Size: {{ line.item.selected_size }}{% endif %}
+{% if line.item.selected_color %}Colour: {{ line.item.selected_color }}{% endif %}
+{% if line.item.selected_length %}Length: {{ line.item.selected_length }} in{% endif %}
+{% if line.item.selected_cap_type %}{{ line.item.selected_cap_type }}{% endif %}
+Qty {{ line.item.quantity }} x {{ line.unit_price }} = {{ line.total_price }}
+{% endfor %}
+Subtotal: {{ subtotal }}
+{% if order.discount_code %}Discount ({{ order.discount_code }}): -{{ discount_amount }}
+{% endif %}Delivery: {{ delivery_fee }}
+Order total: {{ total_amount }}
+
+DELIVERY
+{{ order.delivery_method }}
+{{ delivery_location }}
+
+PAYMENT
+{{ order.get_payment_method_display }} — {{ order.get_payment_status_display }}
+
+{% if order.customer_notes %}YOUR NOTE
+{{ order.customer_notes }}
+
+{% endif %}Track your order: {{ tracking_url }}
+
+Questions? Reply to this email or contact {{ support_email }}.
+
+Dallian Luxe Hair
+Mountain Mall, Thika Road
+Nairobi, Kenya

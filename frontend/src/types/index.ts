@@ -101,6 +101,7 @@ export interface Order {
   email: string;
   placedAt: string;
   total: number;
+  confirmationEmailSent?: boolean;
   status: OrderStatus;
   paymentMethod: string;
   paymentStatus: 'Awaiting Payment' | 'Confirmed' | 'Refunded';
