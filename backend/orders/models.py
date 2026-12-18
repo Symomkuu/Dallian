@@ -1,6 +1,7 @@
 """Data models for customer orders, line items, and fulfillment tracking."""
 
 import random
+import uuid
 from decimal import Decimal
 
 from django.conf import settings
@@ -44,6 +45,11 @@ class PaymentMethod(models.TextChoices):
 class Order(models.Model):
     """A customer order, supporting both authenticated members and guest checkouts."""
 
+    public_tracking_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    checkout_idempotency_key = models.UUIDField(null=True, blank=True, unique=True, editable=False)
+    checkout_request_hash = models.CharField(max_length=64, blank=True)
+    confirmation_email_sent = models.BooleanField(default=False)
+    merchant_notification_email_sent = models.BooleanField(default=False)
     order_number = models.CharField(
         max_length=32,
         unique=True,

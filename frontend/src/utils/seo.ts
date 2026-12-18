@@ -32,10 +32,12 @@ export const absoluteUrl = (
 };
 
 const STUDIO_AUTHOR_NAMES = new Set([
+  'dallian luxe hair studio',
   'dallian luxe studio',
   'dallian luxe editorial team',
   'dallian editorial team',
   'editorial team',
+  'dallian luxe hair',
   'dallian luxe',
   'admin',
 ]);

@@ -84,6 +84,27 @@ const paymentOptions = [
   },
 ];
 
+const CHECKOUT_IDEMPOTENCY_STORAGE_KEY = 'dallian.checkout.idempotency';
+
+async function getCheckoutIdempotencyKey(payload: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
+  const payloadFingerprint = Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, '0')
+  ).join('');
+  const saved = sessionStorage.getItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY);
+  const separator = saved?.lastIndexOf('\n') ?? -1;
+  if (saved && separator >= 0 && saved.slice(0, separator) === payloadFingerprint) {
+    const savedKey = saved.slice(separator + 1);
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(savedKey)) {
+      return savedKey;
+    }
+  }
+
+  const key = crypto.randomUUID();
+  sessionStorage.setItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY, `${payloadFingerprint}\n${key}`);
+  return key;
+}
+
 export default function CheckoutPage() {
   const { activeCart, subtotal, discount, placeOrder, user } = useStore();
   const navigate = useNavigate();
@@ -153,8 +174,8 @@ export default function CheckoutPage() {
     setSubmitting(true);
     setErrors({});
     try {
-      const payloadPaymentMethod = payment.id === 'card' ? 'card' : 'mpesa';
-      const orderRes = await createOrder({
+      const payloadPaymentMethod: 'mpesa' | 'card' = payment.id === 'card' ? 'card' : 'mpesa';
+      const payload = {
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
@@ -179,7 +200,10 @@ export default function CheckoutPage() {
           cap_type: item.capType,
           price: item.price,
         })),
-      });
+      };
+      const idempotencyKey = await getCheckoutIdempotencyKey(JSON.stringify(payload));
+      const orderRes = await createOrder(payload, idempotencyKey);
+      sessionStorage.removeItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY);
 
       placeOrder({
         id: orderRes.order_number,
@@ -188,6 +212,7 @@ export default function CheckoutPage() {
         email: orderRes.customer_email,
         placedAt: orderRes.created_at.slice(0, 10),
         total: parseFloat(orderRes.total_amount),
+        trackingToken: orderRes.tracking_token,
         confirmationEmailSent: orderRes.confirmation_email_sent,
         status: 'Pending',
         paymentMethod: orderRes.payment_method_display,

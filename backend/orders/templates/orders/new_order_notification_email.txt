@@ -1,3 +1,4 @@
+{% autoescape off %}
 DALLIAN LUXE
 NEW ORDER RECEIVED
 
@@ -20,6 +21,14 @@ ITEMS
 {% for line in line_items %}- {{ line.item.product_name }}
   {% if line.item.product_image %}Image: {{ line.item.product_image }}
   {% endif %}
+  {% if line.item.selected_size %}Size: {{ line.item.selected_size }}
+  {% endif %}
+  {% if line.item.selected_color %}Colour: {{ line.item.selected_color }}
+  {% endif %}
+  {% if line.item.selected_length %}Length: {{ line.item.selected_length }} in
+  {% endif %}
+  {% if line.item.selected_cap_type %}{{ line.item.selected_cap_type }}
+  {% endif %}
   Qty {{ line.item.quantity }} × {{ line.unit_price }} = {{ line.total_price }}
 {% endfor %}
 Subtotal: {{ subtotal }}
@@ -31,3 +40,4 @@ ORDER TOTAL: {{ total_amount }}
 {{ order.customer_notes }}
 
 {% endif %}Reply to this email to contact the customer.
+{% endautoescape %}

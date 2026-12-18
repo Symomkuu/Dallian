@@ -233,7 +233,11 @@ export default function OrderConfirmedPage() {
           {/* Unified Bottom Actions Bar */}
           <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-ink/10 bg-[#FAF7F2]/40 px-5 py-4 sm:px-8">
             <Link
-              href={user ? '/customer/dashboard' : `/track?id=${encodeURIComponent(lastOrder.id)}`}
+              href={
+                user
+                  ? '/customer/dashboard'
+                  : `/track?id=${encodeURIComponent(lastOrder.id)}&tracking_token=${encodeURIComponent(lastOrder.trackingToken ?? '')}`
+              }
               className="text-center sm:text-left text-xs uppercase tracking-wider text-ink/65 underline underline-offset-4 hover:text-[#8B3A2A] py-1.5 font-medium transition"
             >
               {user ? '← Customer Dashboard' : '← Track Status with Order Number'}

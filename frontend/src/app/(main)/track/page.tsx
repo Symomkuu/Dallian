@@ -13,7 +13,7 @@ import {
   ShieldCheckIcon,
   TruckIcon,
 } from 'lucide-react';
-import { trackOrder, type BackendOrderDetail } from '@/utils/api';
+import { trackOrder, type BackendTrackingOrder } from '@/utils/api';
 import { formatKsh, formatDate } from '@/utils/format';
 import { Button } from '@/components/ui/Button';
 
@@ -58,12 +58,13 @@ const statusBadgeStyles: Record<string, string> = {
 function TrackOrderContent() {
   const searchParams = useSearchParams();
   const initialId = searchParams.get('id') || searchParams.get('order') || searchParams.get('order_number') || '';
+  const initialTrackingToken = searchParams.get('tracking_token') || '';
 
   const [orderNumber, setOrderNumber] = useState(initialId);
   const [contact, setContact] = useState('');
-  const [loading, setLoading] = useState(Boolean(initialId));
+  const [loading, setLoading] = useState(Boolean(initialId || initialTrackingToken));
   const [error, setError] = useState<string | null>(null);
-  const [order, setOrder] = useState<BackendOrderDetail | null>(null);
+  const [order, setOrder] = useState<BackendTrackingOrder | null>(null);
   const [copied, setCopied] = useState(false);
 
   const handleSearch = async (targetId?: string) => {
@@ -93,9 +94,9 @@ function TrackOrderContent() {
 
   // Auto-search if ID is present in query parameters
   useEffect(() => {
-    if (!initialId || order) return;
+    if ((!initialId && !initialTrackingToken) || order) return;
     let active = true;
-    trackOrder(initialId)
+    trackOrder(initialId, undefined, initialTrackingToken || undefined)
       .then((data) => {
         if (active) {
           setOrder(data);
@@ -117,7 +118,7 @@ function TrackOrderContent() {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialId]);
+  }, [initialId, initialTrackingToken]);
 
   useEffect(() => {
     if (order && window.location.hash === '#order-status') {
@@ -186,7 +187,7 @@ function TrackOrderContent() {
                   htmlFor="order-contact"
                   className="block text-xs font-semibold uppercase tracking-wider text-ink/75"
                 >
-                  Phone or Email (Optional)
+                  Phone or Email *
                 </label>
                 <input
                   id="order-contact"
@@ -195,6 +196,7 @@ function TrackOrderContent() {
                   onChange={(e) => setContact(e.target.value)}
                   placeholder="e.g. 0712345678"
                   className="mt-1.5 h-12 w-full rounded-md border border-ink/20 px-4 text-sm placeholder:text-ink/35 focus:border-chestnut focus:outline-none"
+                  required
                 />
               </div>
 
@@ -392,7 +394,7 @@ function TrackOrderContent() {
                   </div>
                   {parseFloat(order.discount_amount) > 0 && (
                     <div className="flex justify-between text-chestnut">
-                      <span>Discount ({order.discount_code})</span>
+                      <span>Discount</span>
                       <span>− {formatKsh(parseFloat(order.discount_amount))}</span>
                     </div>
                   )}
@@ -413,21 +415,29 @@ function TrackOrderContent() {
                     <span>Shipping &amp; Delivery</span>
                   </h3>
                   <div className="mt-4 space-y-2 text-xs text-ink/70">
-                    <p>
-                      <strong className="text-ink">Recipient:</strong> {order.customer_name}
-                    </p>
-                    <p>
-                      <strong className="text-ink">Phone:</strong> {order.customer_phone}
-                    </p>
-                    <p>
-                      <strong className="text-ink">Email:</strong> {order.customer_email}
-                    </p>
+                    {order.customer_name && (
+                      <p>
+                        <strong className="text-ink">Recipient:</strong> {order.customer_name}
+                      </p>
+                    )}
+                    {order.customer_phone && (
+                      <p>
+                        <strong className="text-ink">Phone:</strong> {order.customer_phone}
+                      </p>
+                    )}
+                    {order.customer_email && (
+                      <p>
+                        <strong className="text-ink">Email:</strong> {order.customer_email}
+                      </p>
+                    )}
                     <p>
                       <strong className="text-ink">Method:</strong> {order.delivery_method}
                     </p>
-                    <p>
-                      <strong className="text-ink">Address:</strong> {order.delivery_address}
-                    </p>
+                    {order.delivery_address && (
+                      <p>
+                        <strong className="text-ink">Address:</strong> {order.delivery_address}
+                      </p>
+                    )}
                   </div>
                 </div>
 

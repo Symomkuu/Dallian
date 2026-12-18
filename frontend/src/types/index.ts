@@ -101,6 +101,7 @@ export interface Order {
   email: string;
   placedAt: string;
   total: number;
+  trackingToken?: string;
   confirmationEmailSent?: boolean;
   status: OrderStatus;
   paymentMethod: string;

@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 from typing import Any, Optional
+from uuid import UUID
 
 from django.db import transaction
 from django.db.models import F
@@ -15,6 +16,9 @@ from orders.models import Order, OrderItem, OrderStatus, PaymentStatus
 def process_checkout(
     validated_data: dict[str, Any],
     user: Optional[Any] = None,
+    *,
+    idempotency_key: UUID,
+    request_hash: str,
 ) -> Order:
     """Create an order and its snapshot items inside an atomic transaction."""
     items_data = validated_data["items"]
@@ -25,6 +29,8 @@ def process_checkout(
         # 1. Initialize Order shell
         order = Order(
             user=user if user and user.is_authenticated else None,
+            checkout_idempotency_key=idempotency_key,
+            checkout_request_hash=request_hash,
             customer_name=validated_data["name"].strip(),
             customer_email=validated_data["email"].strip().lower(),
             customer_phone=validated_data["phone"].strip(),
@@ -59,7 +65,7 @@ def process_checkout(
                 name_snapshot = product.name
                 primary_img = product.images.filter(is_primary=True).first() or product.images.first()
                 catalog_img = primary_img.image_url if primary_img else ""
-                image_snapshot = (item_in.get("product_image") or "").strip() or catalog_img
+                image_snapshot = catalog_img
                 unit_price = product.price
 
                 # Check if variant price override was passed or exists
@@ -74,7 +80,7 @@ def process_checkout(
             else:
                 # Fallback for demo / custom item
                 name_snapshot = item_in.get("product_name") or f"Product #{product_id}"
-                image_snapshot = (item_in.get("product_image") or "").strip()
+                image_snapshot = ""
                 unit_price = Decimal(str(item_in.get("price") or 0))
 
             line_total = unit_price * qty

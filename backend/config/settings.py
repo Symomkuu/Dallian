@@ -4,6 +4,7 @@ import os
 import sys
 from datetime import timedelta
 from pathlib import Path
+from corsheaders.defaults import default_headers
 
 from dotenv import load_dotenv
 
@@ -130,11 +131,16 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-if not DEBUG and os.getenv("POSTGRES_DB"):
+if os.getenv("POSTGRES_DB") and not (
+    "test" in sys.argv or "pytest" in sys.argv[0]
+):
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.db.DatabaseCache",
             "LOCATION": "django_cache",
+            "OPTIONS": {
+                "MAX_ENTRIES": 100000,
+            },
         }
     }
 
@@ -150,7 +156,7 @@ REST_FRAMEWORK = {
     ),
     # Only named scopes are throttled (see the views that set throttle_scope)
     "DEFAULT_THROTTLE_RATES": {
-        "checkout": os.getenv("CHECKOUT_ANON_THROTTLE_RATE", "5/hour"),
+        "checkout": os.getenv("CHECKOUT_ANON_THROTTLE_RATE", "10/minute"),
         "login": os.getenv("LOGIN_THROTTLE_RATE", "10/minute"),
         "otp": os.getenv("OTP_THROTTLE_RATE", "5/minute"),
         "google": os.getenv("GOOGLE_THROTTLE_RATE", "10/minute"),
@@ -189,6 +195,7 @@ CORS_ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True  # required, or browsers drop the auth cookies
+CORS_ALLOW_HEADERS = (*default_headers, "idempotency-key")
 CORS_URLS_REGEX = r"^/api/.*$"
 
 CSRF_TRUSTED_ORIGINS = [
