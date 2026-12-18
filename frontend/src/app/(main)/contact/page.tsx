@@ -4,23 +4,23 @@ import { ContactPageClient } from '@/components/ContactPageClient';
 import { brand } from '@/data/brand';
 
 export const metadata: Metadata = {
-  title: 'Contact Us | Dallian Luxe Hair Nairobi - Mountain Mall Studio & Concierge',
+  title: 'Contact Us | Dallian Luxe Nairobi - Mountain Mall Studio & Concierge',
   description:
-    'Get in touch with Dallian Luxe Hair in Nairobi. Visit our salon at Mountain Mall, Thika Road, call 0792 11 42 92, chat on WhatsApp, or send an inquiry for custom wigs.',
+    'Get in touch with Dallian Luxe in Nairobi. Visit our salon at Mountain Mall, Thika Road, call 0792 11 42 92, chat on WhatsApp, or send an inquiry for custom wigs.',
   keywords: [
-    'contact dallian luxe hair',
+    'contact dallian luxe',
     'wig shop mountain mall thika road',
     'hair salon mountain mall nairobi',
     'wig shop near me nairobi',
     'custom wig consultation nairobi',
     'wig makers nairobi contact',
-    'dallian luxe hair phone number',
+    'dallian luxe phone number',
   ],
   alternates: {
     canonical: 'https://dallian.online/contact',
   },
   openGraph: {
-    title: 'Contact Us | Dallian Luxe Hair Nairobi - Mountain Mall Studio & Concierge',
+    title: 'Contact Us | Dallian Luxe Nairobi - Mountain Mall Studio & Concierge',
     description:
       'Visit our salon at Mountain Mall, Thika Road, Nairobi, call 0792 11 42 92, chat on WhatsApp, or send an inquiry for custom wigs.',
     url: 'https://dallian.online/contact',
@@ -30,14 +30,14 @@ export const metadata: Metadata = {
         url: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
         width: 1200,
         height: 630,
-        alt: 'Contact Dallian Luxe Hair Studio Nairobi',
+        alt: 'Contact Dallian Luxe Studio Nairobi',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Contact Us | Dallian Luxe Hair Nairobi',
-    description: 'Get directions, store hours, and direct concierge contact for Dallian Luxe Hair.',
+    title: 'Contact Us | Dallian Luxe Nairobi',
+    description: 'Get directions, store hours, and direct concierge contact for Dallian Luxe.',
     images: ['https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg'],
   },
 };
@@ -46,13 +46,13 @@ export default function ContactPage() {
   const contactPageSchema = {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
-    name: 'Contact Dallian Luxe Hair',
+    name: 'Contact Dallian Luxe',
     url: 'https://dallian.online/contact',
     description:
-      'Contact Dallian Luxe Hair studio at Mountain Mall, Thika Road, Nairobi, Kenya for virgin human hair wigs, HD lace frontals, salon appointments, and inquiries.',
+      'Contact Dallian Luxe studio at Mountain Mall, Thika Road, Nairobi, Kenya for virgin human hair wigs, HD lace frontals, salon appointments, and inquiries.',
     mainEntity: {
       '@type': 'HairSalon',
-      name: 'Dallian Luxe Hair',
+      name: 'Dallian Luxe',
       image: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
       logo: 'https://dallian.online/logo.png',
       url: 'https://dallian.online',

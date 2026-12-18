@@ -48,7 +48,7 @@ export default function VerifyEmailPage() {
     setLoading(true);
     try {
       await verifyEmail(email, code.trim());
-      pushToast({ title: 'Email verified.', body: 'Welcome to Dallian Luxe Hair.', tone: 'success' });
+      pushToast({ title: 'Email verified.', body: 'Welcome to Dallian Luxe.', tone: 'success' });
       router.push('/customer/dashboard');
     } catch (error) {
       const message =
@@ -83,7 +83,7 @@ export default function VerifyEmailPage() {
   return (
     <div className="grid lg:min-h-[80vh] lg:grid-cols-2">
       <div className="relative hidden lg:block">
-        <Image src={imagery.categoryHumanHair} alt="Dallian Luxe Hair" fill priority sizes="50vw" className="object-cover" />
+        <Image src={imagery.categoryHumanHair} alt="Dallian Luxe" fill priority sizes="50vw" className="object-cover" />
         <div className="absolute inset-0 bg-ink/45" />
         <div className="relative flex h-full flex-col justify-end p-12">
           <p className="label-luxe text-gold">Almost there</p>

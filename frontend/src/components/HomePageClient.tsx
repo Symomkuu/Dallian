@@ -205,7 +205,7 @@ export function HomePageClient() {
           </div>
           <div className="flex flex-col justify-center p-5 sm:p-8 lg:p-10">
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#D2A744]">
-              Dallian Luxe Hair Academy · Nairobi
+              Dallian Luxe Academy · Nairobi
             </p>
             <h2
               id="academy-heading"
@@ -290,7 +290,7 @@ export function HomePageClient() {
           >
             <Image
               src={imagery.care}
-              alt="Dallian Luxe Hair studio services and wig care in Mountain Mall Nairobi"
+              alt="Dallian Luxe studio services and wig care in Mountain Mall Nairobi"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -346,7 +346,7 @@ export function HomePageClient() {
         <div className="absolute inset-0 z-0">
           <Image
             src={imagery.store}
-            alt="Inside the Dallian Luxe Hair store at Mountain Mall Nairobi"
+            alt="Inside the Dallian Luxe store at Mountain Mall Nairobi"
             fill
             sizes="100vw"
             className="object-cover opacity-30"

@@ -204,9 +204,9 @@ export function AcademyLandingContent() {
   return (
     <>
       <AcademyHero
-        eyebrow="Dallian Luxe Hair Academy"
+        eyebrow="Dallian Luxe Academy"
         title="Wig & Hair Extension Training"
-        description="Explore practical wig and hair extension training in Nairobi, Kenya. Build salon-ready skills with Dallian Luxe Hair Academy and enquire about upcoming programmes."
+        description="Explore practical wig and hair extension training in Nairobi, Kenya. Build salon-ready skills with Dallian Luxe Academy and enquire about upcoming programmes."
         actions={
           <>
             <Link
@@ -282,7 +282,7 @@ export function AcademyCourseContent({ program }: { program: AcademyProgram }) {
   return (
     <>
       <AcademyHero
-        eyebrow="Dallian Luxe Hair Academy"
+        eyebrow="Dallian Luxe Academy"
         title={program.title}
         description={program.description}
         actions={

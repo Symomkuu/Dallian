@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     ? product.description.length > 155
       ? `${product.description.slice(0, 155).trim()}...`
       : product.description
-    : `Shop ${product.name} ${productTypeLabel} at Dallian Luxe Hair Nairobi.`;
+    : `Shop ${product.name} ${productTypeLabel} at Dallian Luxe Nairobi.`;
 
   const primaryImage = product.images?.[0]
     ? product.images[0].startsWith('http')
@@ -106,7 +106,7 @@ export default async function ProductPage({ params }: PageProps) {
         ),
         description:
           product.description ||
-          `${product.name} ${productTypeLabel} by Dallian Luxe Hair, Nairobi.`,
+          `${product.name} ${productTypeLabel} by Dallian Luxe, Nairobi.`,
         ...(product.sku ? { sku: product.sku } : {}),
         category: product.category,
         brand: {

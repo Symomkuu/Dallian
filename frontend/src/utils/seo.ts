@@ -8,7 +8,7 @@ export const jsonLd = (data: unknown): string =>
   JSON.stringify(data).replace(/</g, '\\u003c');
 
 /** Single fallback used for every byline, schema author and author box. */
-export const DEFAULT_AUTHOR_NAME = 'Dallian Luxe Hair Studio';
+export const DEFAULT_AUTHOR_NAME = 'Dallian Luxe Studio';
 
 /**
  * Next/Image optimisation switch. Stays OFF (unoptimized) until you allow your

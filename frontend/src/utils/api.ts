@@ -867,6 +867,9 @@ export interface BackendOrderItem {
 export interface BackendOrderDetail {
   id: number;
   order_number: string;
+  confirmation_email_sent: boolean;
+  merchant_notification_email_sent: boolean;
+  tracking_token?: string;
   is_guest: boolean;
   customer_name: string;
   customer_email: string;
@@ -893,6 +896,30 @@ export interface BackendOrderDetail {
   updated_at: string;
 }
 
+export type BackendTrackingOrder = Pick<
+  BackendOrderDetail,
+  | 'id'
+  | 'order_number'
+  | 'delivery_method'
+  | 'delivery_fee'
+  | 'subtotal'
+  | 'discount_amount'
+  | 'total_amount'
+  | 'status'
+  | 'status_display'
+  | 'payment_status'
+  | 'payment_status_display'
+  | 'payment_method_display'
+  | 'items'
+  | 'created_at'
+> &
+  Partial<
+    Pick<
+      BackendOrderDetail,
+      'customer_name' | 'customer_email' | 'customer_phone' | 'delivery_address'
+    >
+  >;
+
 export interface BackendOrderListItem {
   id: number;
   order_number: string;
@@ -910,8 +937,12 @@ export interface BackendOrderListItem {
 }
 
 /** Places an order for either a guest or an authenticated customer. */
-export function createOrder(payload: CreateOrderPayload) {
-  return post<BackendOrderDetail>('/api/orders/checkout/', payload);
+export function createOrder(payload: CreateOrderPayload, idempotencyKey: string) {
+  return request<BackendOrderDetail>('/api/orders/checkout/', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    headers: { 'Idempotency-Key': idempotencyKey },
+  });
 }
 
 /** Fetches orders for the logged-in user. */
@@ -919,11 +950,13 @@ export function fetchMyOrders() {
   return get<BackendOrderListItem[]>('/api/orders/my-orders/');
 }
 
-/** Public tracking for guest orders by order number + contact info. */
-export function trackOrder(orderNumber: string, contact?: string) {
-  const query = new URLSearchParams({ order_number: orderNumber });
+/** Track an order by signed receipt link or order number plus checkout contact info. */
+export function trackOrder(orderNumber: string, contact?: string, trackingToken?: string) {
+  const query = new URLSearchParams();
+  if (orderNumber) query.set('order_number', orderNumber);
   if (contact) query.set('contact', contact);
-  return get<BackendOrderDetail>(`/api/orders/track/?${query.toString()}`);
+  if (trackingToken) query.set('tracking_token', trackingToken);
+  return get<BackendTrackingOrder>(`/api/orders/track/?${query.toString()}`);
 }
 
 /** Fetches single order details by its order number. */

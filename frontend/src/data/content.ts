@@ -66,7 +66,7 @@ export const reviews: Review[] = [
 export const trustPoints = [
 {
   title: 'Secure Checkout',
-  body: 'Payment options are configured by Dallian Luxe Hair and confirmed before your order is processed.',
+  body: 'Payment options are configured by Dallian Luxe and confirmed before your order is processed.',
   icon: 'shield'
 },
 {
@@ -90,7 +90,7 @@ export const faqs: {question: string;answer: string;}[] = [
 {
   question: 'What types of wigs do you sell?',
   answer:
-  'Dallian Luxe Hair specialises in two ranges: Premium Human Hair wigs and Japanese Futura wigs. Each product page lists the range, available lengths, colours and cap options as configured by the store.'
+  'Dallian Luxe specialises in two ranges: Premium Human Hair wigs and Japanese Futura wigs. Each product page lists the range, available lengths, colours and cap options as configured by the store.'
 },
 {
   question: 'What is Japanese Futura?',
@@ -120,7 +120,7 @@ export const faqs: {question: string;answer: string;}[] = [
 {
   question: 'How long does delivery take?',
   answer:
-  'Delivery timelines and fees are configured by Dallian Luxe Hair and shown at checkout for your selected delivery option before you pay.'
+  'Delivery timelines and fees are configured by Dallian Luxe and shown at checkout for your selected delivery option before you pay.'
 },
 {
   question: 'Where are you located?',
@@ -134,7 +134,7 @@ export const faqs: {question: string;answer: string;}[] = [
 {
   question: 'Can I return a wig?',
   answer:
-  'Returns are handled according to the Returns Policy published by Dallian Luxe Hair. Please review that page or contact us before sending anything back.'
+  'Returns are handled according to the Returns Policy published by Dallian Luxe. Please review that page or contact us before sending anything back.'
 },
 {
   question: 'How can I track my order?',
@@ -210,7 +210,7 @@ export const policyPages: Record<
   delivery: {
     title: 'Delivery Information',
     intro:
-    'Delivery options, zones, fees and timelines for Dallian Luxe Hair are configured by the store administrator and shown to you at checkout before payment.',
+    'Delivery options, zones, fees and timelines for Dallian Luxe are configured by the store administrator and shown to you at checkout before payment.',
     sections: [
     {
       heading: 'Delivery Options',
@@ -233,7 +233,7 @@ export const policyPages: Record<
   returns: {
     title: 'Returns Policy',
     intro:
-    'Return eligibility, timeframes and conditions are set by Dallian Luxe Hair and maintained from the admin dashboard. The summary below explains the process.',
+    'Return eligibility, timeframes and conditions are set by Dallian Luxe and maintained from the admin dashboard. The summary below explains the process.',
     sections: [
     {
       heading: 'Before You Return',
@@ -256,7 +256,7 @@ export const policyPages: Record<
   privacy: {
     title: 'Privacy Policy',
     intro:
-    'This page describes, in general terms, how Dallian Luxe Hair handles the information you provide when shopping. Specific retention and handling details are maintained by the business.',
+    'This page describes, in general terms, how Dallian Luxe handles the information you provide when shopping. Specific retention and handling details are maintained by the business.',
     sections: [
     {
       heading: 'Information We Collect',
@@ -279,7 +279,7 @@ export const policyPages: Record<
   terms: {
     title: 'Terms & Conditions',
     intro:
-    'These terms cover the use of the Dallian Luxe Hair website and the purchase of products through it. Commercial specifics are configured by the business.',
+    'These terms cover the use of the Dallian Luxe website and the purchase of products through it. Commercial specifics are configured by the business.',
     sections: [
     {
       heading: 'Products and Descriptions',
@@ -295,7 +295,7 @@ export const policyPages: Record<
     },
     {
       heading: 'Contact',
-      body: 'For any question about these terms, contact Dallian Luxe Hair at Mountain Mall, Thika Road, Nairobi, on 0792 11 42 92 or at dallianltd@gmail.com.'
+      body: 'For any question about these terms, contact Dallian Luxe at Mountain Mall, Thika Road, Nairobi, on 0792 11 42 92 or at dallianltd@gmail.com.'
     }]
 
   }

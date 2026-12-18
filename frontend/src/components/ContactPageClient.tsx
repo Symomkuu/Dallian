@@ -105,7 +105,7 @@ export function ContactPageClient() {
         <div className="mb-8">
           <span className="label-luxe text-[#C89D34]">Client Concierge & Studio</span>
           <h1 className="mt-2 font-serif text-3xl sm:text-4xl text-ink">
-            Get in Touch With Dallian Luxe Hair
+            Get in Touch With Dallian Luxe
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-ink/65 max-w-2xl leading-relaxed">
             Visit our physical boutique at Mountain Mall, Thika Road, or message our specialists for personalized wig styling, orders, and delivery assistance.
@@ -288,7 +288,7 @@ export function ContactPageClient() {
               {/* Live Google Map iframe */}
               <div className="relative h-64 sm:h-72 w-full bg-[#EAE6DE]">
                 <iframe
-                  title="Dallian Luxe Hair Studio Location at Mountain Mall, Nairobi"
+                  title="Dallian Luxe Studio Location at Mountain Mall, Nairobi"
                   src="https://maps.google.com/maps?q=Mountain%20Mall,%20Thika%20Road,%20Nairobi&t=&z=15&ie=UTF8&iwloc=&output=embed"
                   className="h-full w-full border-0"
                   loading="lazy"

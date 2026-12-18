@@ -19,30 +19,30 @@ import { careGuide } from '@/data/content';
 import { brand } from '@/data/brand';
 
 export const metadata: Metadata = {
-  title: 'Wig Care Guide & Longevity Secrets | Dallian Luxe Hair Nairobi',
+  title: 'Wig Care Guide & Longevity Secrets | Dallian Luxe Nairobi',
   description:
     'Comprehensive wig care guide for virgin human hair and Japanese Futura wigs in Kenya. Learn proper washing, detangling, lace maintenance, heat guidelines, and studio care secrets.',
   alternates: {
     canonical: 'https://dallian.online/wig-care',
   },
   openGraph: {
-    title: 'Wig Care Guide & Longevity Secrets | Dallian Luxe Hair Nairobi',
+    title: 'Wig Care Guide & Longevity Secrets | Dallian Luxe Nairobi',
     description:
       'Keep your human hair and Futura wigs looking runway-fresh with expert washing, detangling, and storage techniques from Nairobi’s top wig specialists.',
     url: 'https://dallian.online/wig-care',
-    siteName: 'Dallian Luxe Hair',
+    siteName: 'Dallian Luxe',
     images: [
       {
         url: 'https://dallian.online/8a3f926d-4483-4271-8809-31d419bde337.jpg',
         width: 1200,
         height: 630,
-        alt: 'Dallian Luxe Hair Wig Care Guide Kenya',
+        alt: 'Dallian Luxe Wig Care Guide Kenya',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Wig Care Guide & Longevity Secrets | Dallian Luxe Hair Nairobi',
+    title: 'Wig Care Guide & Longevity Secrets | Dallian Luxe Nairobi',
     description:
       'Expert washing, detangling, heat protection, and storage tips for luxury human hair and Futura wigs.',
     images: ['https://dallian.online/8a3f926d-4483-4271-8809-31d419bde337.jpg'],

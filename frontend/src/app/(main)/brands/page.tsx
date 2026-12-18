@@ -7,28 +7,28 @@ import { brand } from '@/data/brand';
 import { API_BASE_URL, type StoreHairStyle } from '@/utils/api';
 import { jsonLd } from '@/utils/seo';
 
-const SITE_NAME = brand.name || 'Dallian Luxe Hair';
+const SITE_NAME = brand.name || 'Dallian Luxe';
 const SITE_URL = 'https://dallian.online';
 
 export const metadata: Metadata = {
-  title: 'Shop Wigs by Texture & Brand | Dallian Luxe Hair Nairobi',
+  title: 'Shop Wigs by Texture & Brand | Dallian Luxe Nairobi',
   description:
-    'Browse luxury wig textures and hair brands at Dallian Luxe Hair: Bone Straight, Body Wave, Deep Wave, Curly, Bob, and more. Same-day delivery in Nairobi, Kenya.',
+    'Browse luxury wig textures and hair brands at Dallian Luxe: Bone Straight, Body Wave, Deep Wave, Curly, Bob, and more. Same-day delivery in Nairobi, Kenya.',
   keywords: [
     'wig textures nairobi',
     'bone straight wigs kenya',
     'body wave wigs nairobi',
     'deep wave curly wigs kenya',
     'bob wigs nairobi',
-    'dallian luxe hair brands',
+    'dallian luxe brands',
   ],
   alternates: {
     canonical: `${SITE_URL}/brands`,
   },
   openGraph: {
-    title: 'Shop Wigs by Texture & Brand | Dallian Luxe Hair Nairobi',
+    title: 'Shop Wigs by Texture & Brand | Dallian Luxe Nairobi',
     description:
-      'Browse luxury wig textures and hair brands at Dallian Luxe Hair: Bone Straight, Body Wave, Deep Wave, and more.',
+      'Browse luxury wig textures and hair brands at Dallian Luxe: Bone Straight, Body Wave, Deep Wave, and more.',
     url: `${SITE_URL}/brands`,
     siteName: SITE_NAME,
     images: [
@@ -200,8 +200,8 @@ export default async function BrandsIndexPage() {
   const brandsJsonLd = {
     '@context': 'https://schema.org/',
     '@type': 'CollectionPage',
-    name: 'Wig Textures & Brands | Dallian Luxe Hair',
-    description: 'Explore signature wig textures and brand lines available at Dallian Luxe Hair Nairobi.',
+    name: 'Wig Textures & Brands | Dallian Luxe',
+    description: 'Explore signature wig textures and brand lines available at Dallian Luxe Nairobi.',
     url: `${SITE_URL}/brands`,
     mainEntity: {
       '@type': 'ItemList',

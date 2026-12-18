@@ -60,7 +60,7 @@ export default function ForgotPasswordPage() {
           priority
           sizes="(min-width: 1024px) 50vw, 100vw"
           src={imagery.categoryHumanHair}
-          alt="Dallian Luxe Hair"
+          alt="Dallian Luxe"
           className="object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/40 to-transparent" />

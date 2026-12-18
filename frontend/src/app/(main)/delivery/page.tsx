@@ -5,30 +5,30 @@ import { Truck, Clock, ShieldCheck, MapPin, Phone, MessageSquare, CheckCircle2, 
 import { brand } from '@/data/brand';
 
 export const metadata: Metadata = {
-  title: 'Delivery & Shipping Information | Dallian Luxe Hair Nairobi',
+  title: 'Delivery & Shipping Information | Dallian Luxe Nairobi',
   description:
     'Fast, discreet, and secure luxury wig delivery across Nairobi and nationwide throughout Kenya. Same-day rider delivery in Nairobi and 24-48h countrywide courier.',
   alternates: {
     canonical: 'https://dallian.online/delivery',
   },
   openGraph: {
-    title: 'Delivery & Shipping Information | Dallian Luxe Hair Nairobi',
+    title: 'Delivery & Shipping Information | Dallian Luxe Nairobi',
     description:
       'Fast, discreet, and secure luxury wig delivery across Nairobi and nationwide throughout Kenya. Same-day rider delivery in Nairobi and 24-48h countrywide courier.',
     url: 'https://dallian.online/delivery',
-    siteName: 'Dallian Luxe Hair',
+    siteName: 'Dallian Luxe',
     images: [
       {
         url: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
         width: 1200,
         height: 630,
-        alt: 'Dallian Luxe Hair Delivery & Shipping Kenya',
+        alt: 'Dallian Luxe Delivery & Shipping Kenya',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Delivery & Shipping Information | Dallian Luxe Hair Nairobi',
+    title: 'Delivery & Shipping Information | Dallian Luxe Nairobi',
     description:
       'Fast, discreet, and secure luxury wig delivery across Nairobi and nationwide throughout Kenya.',
     images: ['https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg'],
@@ -174,7 +174,7 @@ export default function DeliveryPage() {
               Delivery & Shipping
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#1A1A1A]/70 sm:text-base">
-              Every Dallian Luxe Hair unit is packed in our signature luxury satin dust bag and rigid presentation box, ensuring your crowns arrive in pristine runway condition.
+              Every Dallian Luxe unit is packed in our signature luxury satin dust bag and rigid presentation box, ensuring your crowns arrive in pristine runway condition.
             </p>
           </div>
 
@@ -334,7 +334,7 @@ export default function DeliveryPage() {
                   Studio Location
                 </h4>
                 <p className="mt-2 text-sm text-white/70">
-                  Dallian Luxe Hair Studio<br />
+                  Dallian Luxe Studio<br />
                   Mountain Mall, Thika Road<br />
                   Nairobi, Kenya
                 </p>

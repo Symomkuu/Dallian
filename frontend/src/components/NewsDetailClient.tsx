@@ -505,7 +505,7 @@ export function NewsDetailClient({ post, relatedPosts }: NewsDetailClientProps) 
                   <p className="text-xs uppercase tracking-wider text-ink/50 font-medium">Written by</p>
                   <p className="font-serif text-base font-medium text-ink"><Link href="/about" className="hover:text-[#8B3A2A] transition-colors">{authorName}</Link></p>
                   <p className="mt-1 text-xs leading-relaxed text-ink/70 font-light">
-                    Practical hair care rituals and styling guidance from the stylists at Dallian Luxe Hair Studio in Nairobi.
+                    Practical hair care rituals and styling guidance from the stylists at Dallian Luxe Studio in Nairobi.
                   </p>
                 </div>
               </div>
@@ -516,7 +516,7 @@ export function NewsDetailClient({ post, relatedPosts }: NewsDetailClientProps) 
                   Have questions about our wigs or salon services?
                 </p>
                 <p className="mt-2 text-xs text-white/80 leading-relaxed font-light">
-                  Talk to Dallian Luxe Hair Studio about custom unit plucking, styling, or revamping needs.
+                  Talk to Dallian Luxe Studio about custom unit plucking, styling, or revamping needs.
                 </p>
                 <div className="mt-5 flex flex-col gap-2.5">
                   <Link

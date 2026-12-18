@@ -4,11 +4,11 @@ import { AboutPageClient } from '@/components/AboutPageClient';
 import { brand } from '@/data/brand';
 
 export const metadata: Metadata = {
-  title: 'About Us | Dallian Luxe Hair Nairobi - Luxury Human Hair Wigs & Craftsmanship',
+  title: 'About Us | Dallian Luxe Nairobi - Luxury Human Hair Wigs & Craftsmanship',
   description:
-    'Learn about Dallian Luxe Hair in Nairobi, Kenya. Our mission is delivering 100% virgin human hair wigs, HD lace frontals, bespoke salon services, and effortless elegance.',
+    'Learn about Dallian Luxe in Nairobi, Kenya. Our mission is delivering 100% virgin human hair wigs, HD lace frontals, bespoke salon services, and effortless elegance.',
   keywords: [
-    'about dallian luxe hair',
+    'about dallian luxe',
     'luxury wig store nairobi',
     'human hair wig maker kenya',
     'best wig shop in nairobi',
@@ -20,9 +20,9 @@ export const metadata: Metadata = {
     canonical: 'https://dallian.online/about',
   },
   openGraph: {
-    title: 'About Us | Dallian Luxe Hair Nairobi - Luxury Human Hair Wigs & Craftsmanship',
+    title: 'About Us | Dallian Luxe Nairobi - Luxury Human Hair Wigs & Craftsmanship',
     description:
-      'Learn about Dallian Luxe Hair in Nairobi, Kenya. Our mission is delivering 100% virgin human hair wigs, HD lace frontals, bespoke salon services, and effortless elegance.',
+      'Learn about Dallian Luxe in Nairobi, Kenya. Our mission is delivering 100% virgin human hair wigs, HD lace frontals, bespoke salon services, and effortless elegance.',
     url: 'https://dallian.online/about',
     siteName: brand.name,
     images: [
@@ -30,15 +30,15 @@ export const metadata: Metadata = {
         url: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
         width: 1200,
         height: 630,
-        alt: 'About Dallian Luxe Hair Nairobi',
+        alt: 'About Dallian Luxe Nairobi',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'About Us | Dallian Luxe Hair Nairobi',
+    title: 'About Us | Dallian Luxe Nairobi',
     description:
-      'Discover the story, craftsmanship, and luxury human hair standards at Dallian Luxe Hair Nairobi.',
+      'Discover the story, craftsmanship, and luxury human hair standards at Dallian Luxe Nairobi.',
     images: ['https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg'],
   },
 };
@@ -47,13 +47,13 @@ export default function AboutPage() {
   const aboutPageSchema = {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
-    name: 'About Dallian Luxe Hair',
+    name: 'About Dallian Luxe',
     url: 'https://dallian.online/about',
     description:
-      'Dallian Luxe Hair is a premier luxury wig brand and studio boutique in Nairobi, Kenya, specializing in 100% virgin human hair, Japanese Futura, HD lace frontals, and custom styling.',
+      'Dallian Luxe is a premier luxury wig brand and studio boutique in Nairobi, Kenya, specializing in 100% virgin human hair, Japanese Futura, HD lace frontals, and custom styling.',
     mainEntity: {
       '@type': 'HairSalon',
-      name: 'Dallian Luxe Hair',
+      name: 'Dallian Luxe',
       image: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
       logo: 'https://dallian.online/logo.png',
       url: 'https://dallian.online',

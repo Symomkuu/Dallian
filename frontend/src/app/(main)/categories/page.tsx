@@ -4,7 +4,7 @@ import { CategoriesPageClient } from '@/components/CategoriesPageClient';
 import { brand } from '@/data/brand';
 
 export const metadata: Metadata = {
-  title: 'Wig Collections & Categories | Dallian Luxe Hair Nairobi',
+  title: 'Wig Collections & Categories | Dallian Luxe Nairobi',
   description:
     'Explore our luxury wig collections in Nairobi: 100% Virgin Human Hair and Japanese Futura synthetic  wigs across all lengths and textures.',
   keywords: [
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     canonical: 'https://dallian.online/categories',
   },
   openGraph: {
-    title: 'Wig Collections & Categories | Dallian Luxe Hair Nairobi',
+    title: 'Wig Collections & Categories | Dallian Luxe Nairobi',
     description:
       'Explore our luxury wig collections in Nairobi: 100% Virgin Human Hair and Japanese Futura synthetic  wigs across all lengths and textures.',
     url: 'https://dallian.online/categories',
@@ -31,14 +31,14 @@ export const metadata: Metadata = {
         url: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
         width: 1200,
         height: 630,
-        alt: 'Dallian Luxe Hair Categories Nairobi',
+        alt: 'Dallian Luxe Categories Nairobi',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Wig Collections & Categories | Dallian Luxe Hair Nairobi',
-    description: 'Explore 100% Virgin Human Hair and Futura wig collections at Dallian Luxe Hair.',
+    title: 'Wig Collections & Categories | Dallian Luxe Nairobi',
+    description: 'Explore 100% Virgin Human Hair and Futura wig collections at Dallian Luxe.',
     images: ['https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg'],
   },
 };
@@ -53,7 +53,7 @@ export default function CategoriesPage() {
       'Curated luxury wig ranges including 100% virgin human hair and high-temperature Japanese Futura synthetic  units.',
     publisher: {
       '@type': 'Organization',
-      name: 'Dallian Luxe Hair',
+      name: 'Dallian Luxe',
       logo: {
         '@type': 'ImageObject',
         url: 'https://dallian.online/logo.png',

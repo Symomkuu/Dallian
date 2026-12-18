@@ -61,7 +61,7 @@ export default function RegisterPage() {
         const me = await loginWithGoogle(response.credential);
         pushToast({
           title: 'Account created & signed in.',
-          body: 'Welcome to Dallian Luxe Hair!',
+          body: 'Welcome to Dallian Luxe!',
           tone: 'success',
         });
         router.push(me.role === 'staff' ? '/admin/dashboard' : '/customer/dashboard');
@@ -277,7 +277,7 @@ export default function RegisterPage() {
           priority
           sizes="(min-width: 1024px) 50vw, 100vw"
           src={imagery.categoryHumanHair}
-          alt="Dallian Luxe Hair Model"
+          alt="Dallian Luxe Model"
           className="object-cover"
         />
       </div>

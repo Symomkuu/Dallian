@@ -27,7 +27,7 @@ export function BlogSeoSection({
   onMetaDescriptionChange,
   onKeywordsChange,
 }: BlogSeoSectionProps) {
-  const displayTitle = metaTitle || title || 'Your Article Title | Dallian Luxe Hair Nairobi';
+  const displayTitle = metaTitle || title || 'Your Article Title | Dallian Luxe Nairobi';
   const displayDesc =
     metaDescription ||
     excerpt ||

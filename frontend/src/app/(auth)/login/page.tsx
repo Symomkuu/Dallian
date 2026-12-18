@@ -34,7 +34,7 @@ export default function LoginPage() {
         const me = await loginWithGoogle(response.credential);
         pushToast({
           title: 'Signed in successfully.',
-          body: 'Welcome back to Dallian Luxe Hair.',
+          body: 'Welcome back to Dallian Luxe.',
           tone: 'success',
         });
         router.push(me.role === 'staff' ? '/admin/dashboard' : '/customer/dashboard');
@@ -66,7 +66,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const me = await login(email, password);
-      pushToast({ title: 'Signed in.', body: 'Welcome back to Dallian Luxe Hair.', tone: 'success' });
+      pushToast({ title: 'Signed in.', body: 'Welcome back to Dallian Luxe.', tone: 'success' });
       router.push(me.role === 'staff' ? '/admin/dashboard' : '/customer/dashboard');
     } catch (error) {
       if (error instanceof ApiError && error.payload?.code === 'email_not_verified') {
@@ -162,7 +162,7 @@ export default function LoginPage() {
           </form>
 
           <p className="mt-6 text-sm text-ink/60">
-            New to Dallian Luxe Hair?{' '}
+            New to Dallian Luxe?{' '}
             <Link
               href="/register"
               className="text-chestnut underline underline-offset-4 hover:opacity-80 transition-opacity font-medium"
@@ -189,7 +189,7 @@ export default function LoginPage() {
           priority
           sizes="(min-width: 1024px) 50vw, 100vw"
           src={imagery.categoryHumanHair}
-          alt="Dallian Luxe Hair Model"
+          alt="Dallian Luxe Model"
           className="object-cover"
         />
       </div>

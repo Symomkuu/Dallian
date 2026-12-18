@@ -24,8 +24,8 @@ export async function generateMetadata({
     ? 'Wig Training in Nairobi, Kenya | Dallian Luxe Academy'
     : 'Hair Extension Training in Nairobi, Kenya | Dallian Luxe Academy';
   const description = isWigTraining
-    ? 'Learn wig installation, styling, restoration and care with practical training in Nairobi, Kenya. Enquire with Dallian Luxe Hair Academy about upcoming intakes.'
-    : 'Learn I-Tip, K-Tip and Nano-Link hair extension methods in Nairobi, Kenya. Enquire with Dallian Luxe Hair Academy about upcoming intakes.';
+    ? 'Learn wig installation, styling, restoration and care with practical training in Nairobi, Kenya. Enquire with Dallian Luxe Academy about upcoming intakes.'
+    : 'Learn I-Tip, K-Tip and Nano-Link hair extension methods in Nairobi, Kenya. Enquire with Dallian Luxe Academy about upcoming intakes.';
   const url = `https://dallian.online/academy/${program.slug}`;
 
   return {
@@ -35,14 +35,14 @@ export async function generateMetadata({
       isWigTraining ? 'wig training in Nairobi' : 'hair extension training in Nairobi',
       isWigTraining ? 'wig installation course in Kenya' : 'hair extension course in Kenya',
       isWigTraining ? 'wig styling classes Nairobi' : 'hair extensions course Nairobi',
-      'Dallian Luxe Hair Academy',
+      'Dallian Luxe Academy',
     ],
     alternates: { canonical: `/academy/${program.slug}` },
     openGraph: {
       title,
       description,
       url,
-      siteName: 'Dallian Luxe Hair',
+      siteName: 'Dallian Luxe',
       locale: 'en_KE',
       type: 'website',
       images: [{ url: '/academy1.jpg', alt: `${program.title} at Luxe Academy` }],
@@ -81,7 +81,7 @@ export default async function AcademyCoursePage({
         },
         provider: {
           '@type': 'Organization',
-          name: 'Dallian Luxe Hair Academy',
+          name: 'Dallian Luxe Academy',
           url: 'https://dallian.online/academy',
         },
       },

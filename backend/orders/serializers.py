@@ -71,10 +71,37 @@ class OrderDetailSerializer(serializers.ModelSerializer):
             "payment_method_display",
             "payment_reference",
             "customer_notes",
-            "staff_notes",
             "items",
             "created_at",
             "updated_at",
+        )
+
+
+class OrderTrackingSerializer(serializers.ModelSerializer):
+    """Public, minimal order data for bearer tracking links."""
+
+    items = OrderItemSerializer(many=True, read_only=True)
+    status_display = serializers.CharField(source="get_status_display", read_only=True)
+    payment_status_display = serializers.CharField(source="get_payment_status_display", read_only=True)
+    payment_method_display = serializers.CharField(source="get_payment_method_display", read_only=True)
+
+    class Meta:
+        model = Order
+        fields = (
+            "id",
+            "order_number",
+            "delivery_method",
+            "delivery_fee",
+            "subtotal",
+            "discount_amount",
+            "total_amount",
+            "status",
+            "status_display",
+            "payment_status",
+            "payment_status_display",
+            "payment_method_display",
+            "items",
+            "created_at",
         )
 
 

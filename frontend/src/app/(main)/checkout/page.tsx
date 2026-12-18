@@ -84,6 +84,27 @@ const paymentOptions = [
   },
 ];
 
+const CHECKOUT_IDEMPOTENCY_STORAGE_KEY = 'dallian.checkout.idempotency';
+
+async function getCheckoutIdempotencyKey(payload: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
+  const payloadFingerprint = Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, '0')
+  ).join('');
+  const saved = sessionStorage.getItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY);
+  const separator = saved?.lastIndexOf('\n') ?? -1;
+  if (saved && separator >= 0 && saved.slice(0, separator) === payloadFingerprint) {
+    const savedKey = saved.slice(separator + 1);
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(savedKey)) {
+      return savedKey;
+    }
+  }
+
+  const key = crypto.randomUUID();
+  sessionStorage.setItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY, `${payloadFingerprint}\n${key}`);
+  return key;
+}
+
 export default function CheckoutPage() {
   const { activeCart, subtotal, discount, placeOrder, user } = useStore();
   const navigate = useNavigate();
@@ -91,6 +112,7 @@ export default function CheckoutPage() {
 
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [orderPlaced, setOrderPlaced] = useState(false);
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -152,8 +174,8 @@ export default function CheckoutPage() {
     setSubmitting(true);
     setErrors({});
     try {
-      const payloadPaymentMethod = payment.id === 'card' ? 'card' : 'mpesa';
-      const orderRes = await createOrder({
+      const payloadPaymentMethod: 'mpesa' | 'card' = payment.id === 'card' ? 'card' : 'mpesa';
+      const payload = {
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
@@ -178,7 +200,10 @@ export default function CheckoutPage() {
           cap_type: item.capType,
           price: item.price,
         })),
-      });
+      };
+      const idempotencyKey = await getCheckoutIdempotencyKey(JSON.stringify(payload));
+      const orderRes = await createOrder(payload, idempotencyKey);
+      sessionStorage.removeItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY);
 
       placeOrder({
         id: orderRes.order_number,
@@ -187,6 +212,8 @@ export default function CheckoutPage() {
         email: orderRes.customer_email,
         placedAt: orderRes.created_at.slice(0, 10),
         total: parseFloat(orderRes.total_amount),
+        trackingToken: orderRes.tracking_token,
+        confirmationEmailSent: orderRes.confirmation_email_sent,
         status: 'Pending',
         paymentMethod: orderRes.payment_method_display,
         paymentStatus: 'Awaiting Payment',
@@ -214,6 +241,7 @@ export default function CheckoutPage() {
         },
       });
 
+      setOrderPlaced(true);
       navigate('/order-confirmed');
     } catch (err: unknown) {
       const message =
@@ -235,6 +263,28 @@ export default function CheckoutPage() {
           <div className="h-64 w-full rounded-lg bg-ink/5" />
         </div>
       </div>
+    );
+  }
+
+  if (orderPlaced) {
+    return (
+      <main className="mx-auto max-w-page px-5 py-20 text-center sm:px-8" role="status" aria-live="polite">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+          <CheckIcon className="h-8 w-8" />
+        </div>
+        <h1 className="mt-5 font-serif text-2xl text-ink sm:text-3xl">Your Order Was Placed Successfully</h1>
+        <p className="mx-auto mt-2 max-w-md text-sm text-ink/60">
+          Your order is confirmed. You can view the full confirmation and order details now.
+        </p>
+        <div className="mt-8">
+          <Link
+            href="/order-confirmed"
+            className="inline-flex h-12 items-center justify-center bg-black px-8 text-xs font-semibold uppercase tracking-widest text-white transition hover:bg-neutral-800"
+          >
+            View Order Confirmation
+          </Link>
+        </div>
+      </main>
     );
   }
 
@@ -262,7 +312,22 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5]/80 pb-20">
+    <div className="min-h-screen bg-[#FAF8F5]/80 pb-20" aria-busy={submitting}>
+      {submitting && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 px-5"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="flex w-full max-w-sm flex-col items-center rounded-xl bg-white px-8 py-9 text-center shadow-xl">
+            <span className="h-10 w-10 animate-spin rounded-full border-4 border-ink/15 border-t-chestnut" aria-hidden="true" />
+            <p className="mt-5 font-serif text-xl text-ink">Placing Your Order</p>
+            <p className="mt-2 text-sm text-ink/60">
+              Please wait while we securely submit your order. Do not close this page.
+            </p>
+          </div>
+        </div>
+      )}
       {/* Mobile Collapsible Order Summary Bar */}
       <div className="border-b border-ink/10 bg-white lg:hidden">
         <button
@@ -493,7 +558,7 @@ export default function CheckoutPage() {
                 <div className="border-b border-ink/10 pb-5">
                   <h2 className="font-serif text-xl sm:text-2xl text-ink">Choose Delivery Method</h2>
                   <p className="mt-1 text-xs sm:text-sm text-ink/60">
-                    Select how you would like to receive your Dallian Luxe Hair parcel.
+                    Select how you would like to receive your Dallian Luxe parcel.
                   </p>
                 </div>
 

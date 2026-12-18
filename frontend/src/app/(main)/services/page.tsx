@@ -33,11 +33,11 @@ export const metadata: Metadata = {
     canonical: '/services',
   },
   openGraph: {
-    title: 'Salon-Grade Wig Care, Styling & Installation | Dallian Luxe Hair',
+    title: 'Salon-Grade Wig Care, Styling & Installation | Dallian Luxe',
     description:
       'Professional wig laundry, thermal styling, custom lace melting, and revamping at Mountain Mall, Nairobi.',
     url: '/services',
-    siteName: 'Dallian Luxe Hair',
+    siteName: 'Dallian Luxe',
     locale: 'en_KE',
     type: 'website',
     images: [
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
         url: '/8a3f926d-4483-4271-8809-31d419bde337.jpg',
         width: 1200,
         height: 630,
-        alt: 'Dallian Luxe Hair Studio Services Nairobi',
+        alt: 'Dallian Luxe Studio Services Nairobi',
       },
     ],
   },
@@ -58,14 +58,14 @@ const servicesPageSchema = {
       '@type': 'WebPage',
       '@id': 'https://dallian.online/services#webpage',
       url: 'https://dallian.online/services',
-      name: 'Studio Services, Styling, Laundry & Installation | Dallian Luxe Hair',
+      name: 'Studio Services, Styling, Laundry & Installation | Dallian Luxe',
       description:
-        'Discover salon-grade wig care services at Dallian Luxe Hair Studio, Mountain Mall, Nairobi. Professional wig laundry, styling & curling, custom installations, and complete revamping.',
+        'Discover salon-grade wig care services at Dallian Luxe Studio, Mountain Mall, Nairobi. Professional wig laundry, styling & curling, custom installations, and complete revamping.',
       isPartOf: {
         '@type': 'WebSite',
         '@id': 'https://dallian.online/#website',
         url: 'https://dallian.online',
-        name: 'Dallian Luxe Hair',
+        name: 'Dallian Luxe',
       },
       breadcrumb: {
         '@type': 'BreadcrumbList',
@@ -88,7 +88,7 @@ const servicesPageSchema = {
     {
       '@type': 'ItemList',
       '@id': 'https://dallian.online/services#services-list',
-      name: 'Dallian Luxe Hair Studio Services',
+      name: 'Dallian Luxe Studio Services',
       description: 'Professional wig care, installation, and styling services in Nairobi.',
       itemListElement: servicesData.map((service, index) => ({
         '@type': 'ListItem',
@@ -102,7 +102,7 @@ const servicesPageSchema = {
           image: `https://dallian.online${service.image}`,
           provider: {
             '@type': 'HairSalon',
-            name: 'Dallian Luxe Hair',
+            name: 'Dallian Luxe',
             url: 'https://dallian.online',
             telephone: '+254792114292',
             address: {
@@ -131,7 +131,7 @@ function ServicesHero() {
       <div className="absolute inset-0">
         <Image
           src="/8a3f926d-4483-4271-8809-31d419bde337.jpg"
-          alt="Dallian Luxe Hair Salon and Studio Services"
+          alt="Dallian Luxe Salon and Studio Services"
           fill
           priority
           className="object-cover object-[60%_30%]"

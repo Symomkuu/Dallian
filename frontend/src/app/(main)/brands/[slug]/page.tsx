@@ -195,7 +195,7 @@ export async function generateMetadata({ params, searchParams }: BrandPageProps)
 
   if (!style) {
     return {
-      title: 'Brand / Style Not Found | Dallian Luxe Hair Nairobi',
+      title: 'Brand / Style Not Found | Dallian Luxe Nairobi',
       description: 'The requested brand or hairstyle could not be found.',
       robots: { index: false, follow: false },
     };
@@ -204,11 +204,11 @@ export async function generateMetadata({ params, searchParams }: BrandPageProps)
   const seoContext = getStyleSeoContext(style);
   const baseDisplayName = style.seo_name?.trim() || `${style.name} Wigs & Textures Nairobi`;
   const displayName = currentPage > 1 ? `${baseDisplayName} (Page ${currentPage})` : baseDisplayName;
-  const title = `${displayName} | Dallian Luxe Hair`;
+  const title = `${displayName} | Dallian Luxe`;
 
   const metaDescription =
     style.seo_description?.trim() ||
-    `${seoContext.intro.slice(0, 155).trim()} Available at Dallian Luxe Hair Nairobi with same-day delivery.`;
+    `${seoContext.intro.slice(0, 155).trim()} Available at Dallian Luxe Nairobi with same-day delivery.`;
 
   const canonicalUrl =
     currentPage > 1
@@ -235,7 +235,7 @@ export async function generateMetadata({ params, searchParams }: BrandPageProps)
           url: style.logo_url || 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
           width: 1200,
           height: 630,
-          alt: `${style.name} Wigs Nairobi - Dallian Luxe Hair`,
+          alt: `${style.name} Wigs Nairobi - Dallian Luxe`,
         },
       ],
     },

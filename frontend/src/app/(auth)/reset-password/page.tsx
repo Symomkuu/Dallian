@@ -79,7 +79,7 @@ function ResetPasswordForm() {
       const me = await resetPassword(trimmedEmail, trimmedCode, newPassword);
       pushToast({
         title: 'Password reset successfully.',
-        body: 'Welcome back to Dallian Luxe Hair.',
+        body: 'Welcome back to Dallian Luxe.',
         tone: 'success',
       });
       const targetDashboard = me?.role === 'staff' ? '/admin/dashboard' : '/customer/dashboard';
@@ -133,7 +133,7 @@ function ResetPasswordForm() {
       <div className="relative hidden lg:block">
         <Image
           src={imagery.categoryHumanHair}
-          alt="Dallian Luxe Hair"
+          alt="Dallian Luxe"
           fill
           priority
           sizes="50vw"

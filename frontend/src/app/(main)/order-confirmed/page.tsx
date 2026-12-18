@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '@/contexts/StoreContext';
 import { formatKsh } from '@/utils/format';
+import { brand } from '@/data/brand';
 
 export default function OrderConfirmedPage() {
   const { lastOrder, user } = useStore();
@@ -78,8 +79,24 @@ export default function OrderConfirmedPage() {
             </h1>
 
             <p className="mt-1 text-xs sm:text-sm text-ink/65 max-w-lg mx-auto">
-              Your order has been recorded. A confirmation receipt has been sent to{' '}
-              <strong className="text-ink">{lastOrder.email}</strong>.
+              Your order has been recorded.{' '}
+              {lastOrder.confirmationEmailSent ? (
+                <>
+                  A confirmation receipt has been sent to{' '}
+                  <strong className="text-ink">{lastOrder.email}</strong>.
+                </>
+              ) : (
+                <>
+                  We couldn&apos;t send a confirmation email. Please contact{' '}
+                  <a
+                    href={`mailto:${brand.email}`}
+                    className="font-semibold text-[#8B3A2A] underline"
+                  >
+                    {brand.email}
+                  </a>{' '}
+                  with your order reference.
+                </>
+              )}
             </p>
 
             {/* Order Reference Pill */}
@@ -216,7 +233,11 @@ export default function OrderConfirmedPage() {
           {/* Unified Bottom Actions Bar */}
           <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-ink/10 bg-[#FAF7F2]/40 px-5 py-4 sm:px-8">
             <Link
-              href={user ? '/customer/dashboard' : `/track?id=${encodeURIComponent(lastOrder.id)}`}
+              href={
+                user
+                  ? '/customer/dashboard'
+                  : `/track?id=${encodeURIComponent(lastOrder.id)}&tracking_token=${encodeURIComponent(lastOrder.trackingToken ?? '')}`
+              }
               className="text-center sm:text-left text-xs uppercase tracking-wider text-ink/65 underline underline-offset-4 hover:text-[#8B3A2A] py-1.5 font-medium transition"
             >
               {user ? '← Customer Dashboard' : '← Track Status with Order Number'}

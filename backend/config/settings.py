@@ -4,6 +4,7 @@ import os
 import sys
 from datetime import timedelta
 from pathlib import Path
+from corsheaders.defaults import default_headers
 
 from dotenv import load_dotenv
 
@@ -130,6 +131,19 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+if os.getenv("POSTGRES_DB") and not (
+    "test" in sys.argv or "pytest" in sys.argv[0]
+):
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "django_cache",
+            "OPTIONS": {
+                "MAX_ENTRIES": 100000,
+            },
+        }
+    }
+
 
 # --- Django REST framework ---
 REST_FRAMEWORK = {
@@ -142,12 +156,16 @@ REST_FRAMEWORK = {
     ),
     # Only named scopes are throttled (see the views that set throttle_scope)
     "DEFAULT_THROTTLE_RATES": {
+        "checkout": os.getenv("CHECKOUT_ANON_THROTTLE_RATE", "10/minute"),
         "login": os.getenv("LOGIN_THROTTLE_RATE", "10/minute"),
         "otp": os.getenv("OTP_THROTTLE_RATE", "5/minute"),
         "google": os.getenv("GOOGLE_THROTTLE_RATE", "10/minute"),
         "blog_view": os.getenv("BLOG_VIEW_THROTTLE_RATE", "30/hour"),
         "blog_search": os.getenv("BLOG_SEARCH_THROTTLE_RATE", "60/minute"),
     },
+    # Production requests pass through one trusted Caddy proxy, which supplies
+    # the client address in X-Forwarded-For for per-client throttling.
+    "NUM_PROXIES": int(os.getenv("REST_FRAMEWORK_NUM_PROXIES", "1")),
 }
 
 SIMPLE_JWT = {
@@ -177,6 +195,7 @@ CORS_ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True  # required, or browsers drop the auth cookies
+CORS_ALLOW_HEADERS = (*default_headers, "idempotency-key")
 CORS_URLS_REGEX = r"^/api/.*$"
 
 CSRF_TRUSTED_ORIGINS = [
@@ -207,6 +226,10 @@ EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "False").strip().lower() in ("1", "tr
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
+FRONTEND_URL = (
+    os.getenv("FRONTEND_URL")
+    or ("http://localhost:3000" if DEBUG else "https://dallian.online")
+).rstrip("/")
 # Read by Django's SMTP backend (not referenced in our code): caps each send attempt
 EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "10"))
 

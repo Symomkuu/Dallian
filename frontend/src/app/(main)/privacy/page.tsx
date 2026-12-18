@@ -5,31 +5,31 @@ import { Shield, Lock, Eye, Phone, Mail, MapPin } from 'lucide-react';
 import { brand } from '@/data/brand';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Dallian Luxe Hair Nairobi',
+  title: 'Privacy Policy | Dallian Luxe Nairobi',
   description:
-    'Read our Privacy Policy. Dallian Luxe Hair is dedicated to safeguarding your personal data, M-Pesa transaction security, and privacy in compliance with Kenya Data Protection regulations.',
+    'Read our Privacy Policy. Dallian Luxe is dedicated to safeguarding your personal data, M-Pesa transaction security, and privacy in compliance with Kenya Data Protection regulations.',
   alternates: {
     canonical: 'https://dallian.online/privacy',
   },
   openGraph: {
-    title: 'Privacy Policy | Dallian Luxe Hair Nairobi',
+    title: 'Privacy Policy | Dallian Luxe Nairobi',
     description:
-      'Dallian Luxe Hair is dedicated to safeguarding your personal data, transaction security, and privacy.',
+      'Dallian Luxe is dedicated to safeguarding your personal data, transaction security, and privacy.',
     url: 'https://dallian.online/privacy',
-    siteName: 'Dallian Luxe Hair',
+    siteName: 'Dallian Luxe',
     images: [
       {
         url: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
         width: 1200,
         height: 630,
-        alt: 'Dallian Luxe Hair Privacy Policy Kenya',
+        alt: 'Dallian Luxe Privacy Policy Kenya',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Privacy Policy | Dallian Luxe Hair Nairobi',
-    description: 'Dallian Luxe Hair privacy standards and data protection principles.',
+    title: 'Privacy Policy | Dallian Luxe Nairobi',
+    description: 'Dallian Luxe privacy standards and data protection principles.',
     images: ['https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg'],
   },
 };
@@ -60,10 +60,10 @@ export default function PrivacyPage() {
     name: 'Privacy Policy',
     url: 'https://dallian.online/privacy',
     description:
-      'Privacy Policy for Dallian Luxe Hair outlining our data practices under the Kenya Data Protection Act, 2019.',
+      'Privacy Policy for Dallian Luxe outlining our data practices under the Kenya Data Protection Act, 2019.',
     publisher: {
       '@type': 'Organization',
-      name: 'Dallian Luxe Hair',
+      name: 'Dallian Luxe',
       logo: {
         '@type': 'ImageObject',
         url: 'https://dallian.online/logo.png',
@@ -138,7 +138,7 @@ export default function PrivacyPage() {
                 1. Introduction
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#1A1A1A]/75">
-                Dallian Luxe Hair (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;), operating in Nairobi, Kenya, values your personal privacy. This Privacy Policy outlines how we collect, use, store, and safeguard personal information when you visit{' '}
+                Dallian Luxe (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;), operating in Nairobi, Kenya, values your personal privacy. This Privacy Policy outlines how we collect, use, store, and safeguard personal information when you visit{' '}
                 <Link href="/" className="text-[#C89D34] underline hover:text-[#1A1A1A]">
                   dallian.online
                 </Link>{' '}

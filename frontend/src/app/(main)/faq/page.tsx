@@ -4,14 +4,14 @@ import { FaqPageClient } from '@/components/FaqPageClient';
 import { brand } from '@/data/brand';
 
 export const metadata: Metadata = {
-  title: 'Frequently Asked Questions (FAQ) | Dallian Luxe Hair Nairobi',
+  title: 'Frequently Asked Questions (FAQ) | Dallian Luxe Nairobi',
   description:
     'Find answers to common questions about virgin human hair wigs, japanese Futura wigs, cap sizing, same-day Nairobi delivery, studio visits, and return policies.',
   alternates: {
     canonical: 'https://dallian.online/faq',
   },
   openGraph: {
-    title: 'Frequently Asked Questions (FAQ) | Dallian Luxe Hair Nairobi',
+    title: 'Frequently Asked Questions (FAQ) | Dallian Luxe Nairobi',
     description:
       'Find answers to common questions about virgin human hair wigs, Futura wigs, cap sizing, same-day Nairobi delivery, and returns.',
     url: 'https://dallian.online/faq',
@@ -21,13 +21,13 @@ export const metadata: Metadata = {
         url: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
         width: 1200,
         height: 630,
-        alt: 'Dallian Luxe Hair FAQ Nairobi',
+        alt: 'Dallian Luxe FAQ Nairobi',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Frequently Asked Questions | Dallian Luxe Hair Nairobi',
+    title: 'Frequently Asked Questions | Dallian Luxe Nairobi',
     description: 'Frequently Asked Questions about human hair wigs, Japanese Futura wigs, care, and delivery in Kenya.',
     images: ['https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg'],
   },
@@ -40,7 +40,7 @@ export default function FAQPage() {
     mainEntity: [
       {
         '@type': 'Question',
-        name: 'What types of wigs do you sell at Dallian Luxe Hair?',
+        name: 'What types of wigs do you sell at Dallian Luxe?',
         acceptedAnswer: {
           '@type': 'Answer',
           text: 'We specialise in two premium ranges: 100% Virgin Human Hair wigs with aligned cuticles, and Japanese Futura heat-resistant wigs.',

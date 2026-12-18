@@ -1,20 +1,34 @@
 """Views for order checkout, customer order tracking, and staff management."""
 
 import csv
+import hashlib
+import json
+import time
+from uuid import UUID
+
+from django.db import IntegrityError
 from django.db.models import Count, Q, Sum
+from django.core import signing
 from django.http import HttpResponse
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
 from catalog.models import Product
+from orders.emails import (
+    create_order_tracking_token,
+    send_new_order_notification_email,
+    send_order_confirmation_email,
+)
 from orders.models import Order, OrderItem, OrderStatus
 from orders.serializers import (
     CheckoutInputSerializer,
     OrderAdminUpdateSerializer,
     OrderDetailSerializer,
     OrderListSerializer,
+    OrderTrackingSerializer,
 )
 from orders.services import get_unified_customers, process_checkout
 from users.authentication import CookieJWTAuthentication, enforce_csrf
@@ -40,20 +54,108 @@ class OptionalCookieJWTAuthentication(CookieJWTAuthentication):
             return None
 
 
+class AnonymousCheckoutRateThrottle(AnonRateThrottle):
+    """Atomically reserve a fixed-window checkout slot for each anonymous client."""
+
+    scope = "checkout"
+
+    def allow_request(self, request, view):
+        cache_key = self.get_cache_key(request, view)
+        if cache_key is None:
+            return True
+
+        self.rate = self.get_rate()
+        self.num_requests, self.duration = self.parse_rate(self.rate)
+        now = time.time()
+        window = int(now // self.duration)
+        digest = hashlib.sha256(f"{cache_key}:{window}".encode()).hexdigest()
+
+        for slot in range(self.num_requests):
+            slot_key = f"checkout:{digest}:{slot}"
+            if self.cache.add(slot_key, now, timeout=self.duration * 2):
+                self.wait_seconds = self.duration - (now % self.duration)
+                return True
+
+        self.wait_seconds = self.duration - (now % self.duration)
+        return False
+
+    def wait(self):
+        return self.wait_seconds
+
+
 class CheckoutView(APIView):
     """Public checkout endpoint: creates an order for guests or authenticated customers."""
 
     authentication_classes = [OptionalCookieJWTAuthentication]
     permission_classes = [AllowAny]
+    throttle_classes = [AnonymousCheckoutRateThrottle]
 
     def post(self, request):
         serializer = CheckoutInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
+        try:
+            idempotency_key = UUID(request.headers.get("Idempotency-Key", ""))
+        except (TypeError, ValueError):
+            return Response(
+                {"detail": "A valid Idempotency-Key header is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        request_hash = hashlib.sha256(
+            json.dumps(
+                serializer.validated_data,
+                sort_keys=True,
+                default=str,
+                separators=(",", ":"),
+            ).encode()
+        ).hexdigest()
+
         user = request.user if getattr(request, "user", None) and request.user.is_authenticated else None
-        order = process_checkout(serializer.validated_data, user=user)
+        order = (
+            Order.objects.filter(checkout_idempotency_key=idempotency_key)
+            .prefetch_related("items")
+            .first()
+        )
+        if order and order.checkout_request_hash != request_hash:
+            return Response(
+                {"detail": "This Idempotency-Key was already used for a different order."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        if not order:
+            try:
+                order = process_checkout(
+                    serializer.validated_data,
+                    user=user,
+                    idempotency_key=idempotency_key,
+                    request_hash=request_hash,
+                )
+            except IntegrityError:
+                order = (
+                    Order.objects.filter(checkout_idempotency_key=idempotency_key)
+                    .prefetch_related("items")
+                    .first()
+                )
+                if not order:
+                    raise
+                if order.checkout_request_hash != request_hash:
+                    return Response(
+                        {"detail": "This Idempotency-Key was already used for a different order."},
+                        status=status.HTTP_409_CONFLICT,
+                    )
+
+        if not order.confirmation_email_sent and send_order_confirmation_email(order):
+            order.confirmation_email_sent = True
+            Order.objects.filter(pk=order.pk).update(confirmation_email_sent=True)
+        if not order.merchant_notification_email_sent and send_new_order_notification_email(order):
+            order.merchant_notification_email_sent = True
+            Order.objects.filter(pk=order.pk).update(merchant_notification_email_sent=True)
 
         response_data = OrderDetailSerializer(order).data
+        response_data["confirmation_email_sent"] = order.confirmation_email_sent
+        response_data["merchant_notification_email_sent"] = order.merchant_notification_email_sent
+        response_data["tracking_token"] = create_order_tracking_token(order)
         return Response(response_data, status=status.HTTP_201_CREATED)
 
 
@@ -79,47 +181,130 @@ class GuestOrderTrackView(APIView):
     def get(self, request):
         order_number = request.query_params.get("order_number", "").strip().upper()
         contact = request.query_params.get("contact", "").strip()
+        tracking_token = request.query_params.get("tracking_token", "").strip()
+        legacy_tracking_token = False
 
-        if not order_number:
+        if tracking_token:
+            try:
+                signed_tracking_id = signing.loads(
+                    tracking_token,
+                    salt="orders.order_tracking.v2",
+                )
+            except signing.BadSignature:
+                try:
+                    signed_order_number = signing.loads(
+                        tracking_token,
+                        salt="orders.order_tracking",
+                    )
+                except signing.BadSignature:
+                    return Response(
+                        {"detail": "We could not find an order matching those details."},
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
+                if not isinstance(signed_order_number, str):
+                    return Response(
+                        {"detail": "We could not find an order matching those details."},
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
+                if order_number and order_number != signed_order_number.upper():
+                    return Response(
+                        {"detail": "We could not find an order matching those details."},
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
+                order_number = signed_order_number.upper()
+                legacy_tracking_token = True
+
+            if not legacy_tracking_token:
+                if not isinstance(signed_tracking_id, str):
+                    return Response(
+                        {"detail": "We could not find an order matching those details."},
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
+                try:
+                    public_tracking_id = UUID(signed_tracking_id)
+                except ValueError:
+                    return Response(
+                        {"detail": "We could not find an order matching those details."},
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
+
+                order = (
+                    Order.objects.filter(public_tracking_id=public_tracking_id)
+                    .prefetch_related("items")
+                    .first()
+                )
+                if not order or (order_number and order_number != order.order_number.upper()):
+                    return Response(
+                        {"detail": "We could not find an order matching those details."},
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
+
+            if legacy_tracking_token and not contact and not request.user.is_authenticated:
+                return Response(
+                    {"detail": "Please provide your order number and checkout email or phone."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        elif not contact and not request.user.is_authenticated:
             return Response(
-                {"detail": "Please provide an order number."},
+                {"detail": "Please provide your order number and checkout email or phone."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        query = Q(order_number__iexact=order_number)
-        if not order_number.startswith("DAL-"):
-            query |= Q(order_number__iexact=f"DAL-{order_number}")
+        if not tracking_token or legacy_tracking_token:
+            if not order_number:
+                return Response(
+                    {"detail": "Please provide an order number."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
-        if contact:
-            clean_contact = contact.replace(" ", "").replace("-", "")
-            query &= (
-                Q(customer_email__iexact=contact)
-                | Q(customer_phone__icontains=clean_contact)
-            )
+            query = Q(order_number__iexact=order_number)
+            if not order_number.startswith("DAL-"):
+                query |= Q(order_number__iexact=f"DAL-{order_number}")
 
-        order = Order.objects.filter(query).prefetch_related("items").first()
+            if contact:
+                clean_contact = contact.replace(" ", "").replace("-", "")
+                query &= (
+                    Q(customer_email__iexact=contact)
+                    | Q(customer_phone__icontains=clean_contact)
+                )
+            elif request.user.is_authenticated:
+                query &= (
+                    Q(user=request.user)
+                    | Q(customer_email__iexact=request.user.email)
+                )
+
+            order = Order.objects.filter(query).prefetch_related("items").first()
+
         if not order:
             return Response(
                 {"detail": "We could not find an order matching those details."},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        return Response(OrderDetailSerializer(order).data)
+        serializer_class = (
+            OrderTrackingSerializer
+            if tracking_token and not legacy_tracking_token
+            else OrderDetailSerializer
+        )
+        return Response(serializer_class(order).data)
 
 
 class OrderDetailView(APIView):
-    """Retrieve details of an order by its unique order number."""
+    """Retrieve details of an order for its authenticated owner or staff."""
 
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request, order_number):
         order = Order.objects.filter(order_number__iexact=order_number).prefetch_related("items").first()
         if not order:
             return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
 
-        # If user is logged in and not staff, verify ownership
-        user = request.user if getattr(request, "user", None) and request.user.is_authenticated else None
-        if user and user.role != "staff" and order.user and order.user != user:
+        user = request.user
+        if (
+            user.role != "staff"
+            and order.user_id != user.id
+            and order.customer_email.lower() != user.email.lower()
+        ):
             return Response({"detail": "Unauthorized to view this order."}, status=status.HTTP_403_FORBIDDEN)
 
         return Response(OrderDetailSerializer(order).data)

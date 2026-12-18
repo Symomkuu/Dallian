@@ -80,7 +80,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   }
 
   const pageTitle = `${currentCategory.name} Guides & Articles`;
-  const socialTitle = `${pageTitle} | Dallian Luxe Hair Nairobi`;
+  const socialTitle = `${pageTitle} | Dallian Luxe Nairobi`;
   const description =
     currentCategory.description ||
     `Browse expert ${currentCategory.name.toLowerCase()} guides, maintenance advice, and tutorials from Dallian Luxe Studio in Nairobi, Kenya.`;

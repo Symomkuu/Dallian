@@ -78,12 +78,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       : post.title
   ).trim();
   const hasBrand = /dallian/i.test(pageTitle);
-  const socialTitle = hasBrand ? pageTitle : `${pageTitle} | Dallian Luxe Hair Nairobi`;
+  const socialTitle = hasBrand ? pageTitle : `${pageTitle} | Dallian Luxe Nairobi`;
 
   const description =
     post.meta_description ||
     post.excerpt ||
-    `Read ${post.title} on Dallian Luxe Hair. Expert hair guides and beauty tips in Nairobi, Kenya.`;
+    `Read ${post.title} on Dallian Luxe. Expert hair guides and beauty tips in Nairobi, Kenya.`;
 
   const coverImage = absoluteUrl(post.cover_image);
 
@@ -94,7 +94,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         'wig care kenya',
         'hd lace wigs',
         'human hair wigs nairobi',
-        'dallian luxe hair studio',
+        'dallian luxe studio',
       ];
 
   return {
@@ -130,7 +130,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       tags: post.tags
         ? post.tags.split(',').map((t) => t.trim())
         : undefined,
-      authors: [post.author_name || 'Dallian Luxe Hair Studio'],
+      authors: [post.author_name || 'Dallian Luxe Studio'],
       images: [
         {
           url: coverImage,
