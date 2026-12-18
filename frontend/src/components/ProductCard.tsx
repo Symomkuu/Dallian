@@ -7,6 +7,7 @@ import { EyeIcon, HeartIcon, ShoppingBagIcon } from 'lucide-react';
 import type { Product } from '../types';
 import { useStore } from '../contexts/StoreContext';
 import { availabilityLabel, cx, formatKsh } from '../utils/format';
+import { getVariantPriceOverride } from '../utils/productPricing';
 
 interface ProductCardProps {
   product: Product;
@@ -24,26 +25,24 @@ export function ProductCard({ product, onQuickView, layout = 'grid' }: ProductCa
   const activeColorObj = product.colors?.find((c) => c.name === selectedColor) || product.colors?.[0];
   const displayedImage = activeColorObj?.image || product.images?.[0] || '/ee976c31-e0c9-4d59-a85f-bc2c81c58448.jpg';
   const productTypeLabel = product.productType === 'clothing' ? 'outfit' : 'wig';
+  const defaultSize = product.sizes?.[0];
+  const defaultLength = product.lengths?.[0];
+  const activePrice =
+    getVariantPriceOverride(product, {
+      size: defaultSize?.name,
+      color: activeColorObj?.name,
+    }) ?? product.price;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-
-    const defaultSize = product.sizes?.[0];
-    const activeColorObj = product.colors?.find((c) => c.name === selectedColor) || product.colors?.[0];
-    const defaultLength = product.lengths?.[0];
 
     addToCart(product, {
       size: defaultSize?.name,
       length: defaultLength,
       color: activeColorObj?.name,
       capType: product.capTypes?.[0],
-      price:
-        defaultSize?.price != null
-          ? defaultSize.price
-          : activeColorObj?.price != null
-            ? activeColorObj.price
-            : product.price,
+      price: activePrice,
     });
 
     // 2. Explicitly trigger side drawer modal to open
@@ -177,7 +176,7 @@ export function ProductCard({ product, onQuickView, layout = 'grid' }: ProductCa
         <div className="mt-auto pt-3 sm:pt-4">
           <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-2">
             <p className="font-serif text-sm sm:text-lg font-medium text-stone-900">
-              {formatKsh(product.price)}
+              {formatKsh(activePrice)}
             </p>
 
             <span

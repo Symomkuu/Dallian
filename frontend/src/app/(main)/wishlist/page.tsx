@@ -71,7 +71,6 @@ export default function WishlistPage() {
       size: product.sizes?.[0]?.name,
       length: product.lengths?.[0],
       color: product.colors?.[0]?.name,
-      price: product.price,
     });
     // Remove from wishlist so it transitions into the cart
     removeFromWishlist(product.id);
@@ -90,7 +89,6 @@ export default function WishlistPage() {
         size: product.sizes?.[0]?.name,
         length: product.lengths?.[0],
         color: product.colors?.[0]?.name,
-        price: product.price,
       });
     });
     clearWishlist();

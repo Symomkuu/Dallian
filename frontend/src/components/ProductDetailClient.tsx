@@ -6,6 +6,7 @@ import { HeartIcon, MinusIcon, PlusIcon, SparklesIcon } from 'lucide-react';
 import type { Product } from '@/types';
 import { useStore } from '@/contexts/StoreContext';
 import { availabilityLabel, cx, formatKsh } from '@/utils/format';
+import { getVariantPriceOverride } from '@/utils/productPricing';
 import { fetchStoreProductDetail, fetchStoreProducts, formatProductFromBackend, type StoreProductListItem } from '@/utils/api';
 import { ProductGallery } from '@/components/ProductGallery';
 import { ProductCard } from '@/components/ProductCard';
@@ -229,20 +230,14 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
     product?.price,
   ]);
 
-  const selectedSizeObj = useMemo(() => {
-    return product?.sizes?.find((s) => s.name === size);
-  }, [product, size]);
-
   const selectedColorObj = useMemo(() => {
     return product?.colors?.find((c) => c.name === color);
   }, [product, color]);
 
   const currentPrice = useMemo(() => {
     if (!product) return 0;
-    if (selectedSizeObj?.price != null) return selectedSizeObj.price;
-    if (selectedColorObj?.price != null) return selectedColorObj.price;
-    return product.price;
-  }, [product, selectedSizeObj, selectedColorObj]);
+    return getVariantPriceOverride(product, { size, color }) ?? product.price;
+  }, [product, size, color]);
 
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
 

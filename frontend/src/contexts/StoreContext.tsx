@@ -26,6 +26,7 @@ import {
   setCsrfTokenGetter,
   setCsrfTokenSetter,
 } from '../utils/api';
+import { getVariantImage, getVariantPriceOverride } from '../utils/productPricing';
 
 interface ToastMessage {
   id: number;
@@ -368,12 +369,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const addToCart = useCallback(
     (product: Product, options: AddToCartOptions) => {
       const key = `${product.id}-${options.size ?? ''}-${options.length ?? ''}-${options.color ?? ''}-${options.capType ?? ''}`;
+      const price =
+        getVariantPriceOverride(product, options) ?? options.price ?? product.price;
+      const image = getVariantImage(product, options.color);
       setCart((prev) => {
         const existing = prev.find((item) => item.key === key && !item.savedForLater);
         if (existing) {
           return prev.map((item) =>
             item.key === key
-              ? { ...item, quantity: item.quantity + (options.quantity ?? 1) }
+              ? {
+                  ...item,
+                  quantity: item.quantity + (options.quantity ?? 1),
+                  price,
+                  image,
+                }
               : item
           );
         }
@@ -383,8 +392,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             key,
             productId: product.id,
             name: product.name,
-            image: product.images[0],
-            price: options.price != null ? options.price : product.price,
+            image,
+            price,
             quantity: options.quantity ?? 1,
             length: options.length,
             size: options.size,
