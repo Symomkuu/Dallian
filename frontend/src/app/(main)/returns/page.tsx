@@ -5,30 +5,30 @@ import { ShieldAlert, CheckCircle2, XCircle, MessageSquare, Phone, Truck, Sparkl
 import { brand } from '@/data/brand';
 
 export const metadata: Metadata = {
-  title: 'Returns & Exchange Policy | Dallian Luxe Hair Nairobi',
+  title: 'Returns & Exchange Policy | Dallian Luxe Nairobi',
   description:
     'Read our 7-day luxury wig exchange policy. We guarantee authentic 100% human hair quality with clear, transparent guidelines for hygiene and customer satisfaction in Nairobi, Kenya.',
   alternates: {
     canonical: 'https://dallian.online/returns',
   },
   openGraph: {
-    title: 'Returns & Exchange Policy | Dallian Luxe Hair Nairobi',
+    title: 'Returns & Exchange Policy | Dallian Luxe Nairobi',
     description:
       'Read our 7-day luxury wig exchange policy. We guarantee authentic 100% human hair quality with clear, transparent guidelines.',
     url: 'https://dallian.online/returns',
-    siteName: 'Dallian Luxe Hair',
+    siteName: 'Dallian Luxe',
     images: [
       {
         url: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
         width: 1200,
         height: 630,
-        alt: 'Dallian Luxe Hair Returns & Exchanges Kenya',
+        alt: 'Dallian Luxe Returns & Exchanges Kenya',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Returns & Exchange Policy | Dallian Luxe Hair Nairobi',
+    title: 'Returns & Exchange Policy | Dallian Luxe Nairobi',
     description:
       'Read our 7-day luxury wig exchange policy. We guarantee authentic 100% human hair quality.',
     images: ['https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg'],
@@ -107,7 +107,7 @@ export default function ReturnsPage() {
               Returns & Exchange Policy
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#1A1A1A]/70 sm:text-base">
-              At Dallian Luxe Hair, we are committed to exceptional craftsmanship and complete satisfaction. Please review our hygiene standards and exchange process below.
+              At Dallian Luxe, we are committed to exceptional craftsmanship and complete satisfaction. Please review our hygiene standards and exchange process below.
             </p>
           </div>
 

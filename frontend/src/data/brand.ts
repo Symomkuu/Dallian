@@ -1,7 +1,7 @@
 export const brand = {
-  name: 'Dallian Luxe Hair',
+  name: 'Dallian Luxe',
   tagline: 'Smart Choices for Luxury Looks',
-  announcement: 'Premium Wigs • Elegant Looks • Shop Dallian Luxe Hair',
+  announcement: 'Premium Wigs • Elegant Looks • Shop Dallian Luxe',
   phone: '0792 11 42 92',
   phoneIntl: '254792114292',
   email: 'dallianltd@gmail.com',

@@ -42,7 +42,7 @@ export function AboutPageClient() {
           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-ink/10 shadow-sm sm:aspect-[16/11]">
             <Image
               src={imagery.aboutStory}
-              alt="Dallian Luxe Hair Master Stylist handcrafting a virgin human hair wig in Nairobi studio"
+              alt="Dallian Luxe Master Stylist handcrafting a virgin human hair wig in Nairobi studio"
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 50vw"
@@ -56,7 +56,7 @@ export function AboutPageClient() {
               Built on careful selection, not volume
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-ink/75 sm:text-base">
-              We started Dallian Luxe Hair because finding a genuinely authentic, long-lasting wig in Kenya should never be a gamble. Every unit in our collection is carefully inspected, cuticle-aligned, and pre-plucked so you step out in unmatched confidence.
+              We started Dallian Luxe because finding a genuinely authentic, long-lasting wig in Kenya should never be a gamble. Every unit in our collection is carefully inspected, cuticle-aligned, and pre-plucked so you step out in unmatched confidence.
             </p>
             <p className="mt-3 text-sm leading-relaxed text-ink/75 sm:text-base">
               Our signature philosophy — <em className="text-chestnut font-serif font-medium">{brand.tagline}</em> — guides everything we do. We would rather help you choose one exceptional piece you wear for years than sell you something that sits in a box.
@@ -80,7 +80,7 @@ export function AboutPageClient() {
           <div className="text-center max-w-2xl mx-auto">
             <span className="label-luxe text-[#C89D34]">The Dallian Standard</span>
             <h2 id="values-heading" className="mt-2 font-serif text-2xl text-ink sm:text-4xl">
-              Why East Africa Chooses Dallian Luxe Hair
+              Why East Africa Chooses Dallian Luxe
             </h2>
             <p className="mt-3 text-xs sm:text-sm text-ink/65 leading-relaxed">
               We combine ethically sourced virgin human hair with artisan craftsmanship and dedicated client concierge care.
@@ -135,7 +135,7 @@ export function AboutPageClient() {
       <section aria-labelledby="visit-heading" className="relative overflow-hidden bg-ink">
         <Image
           src={imagery.store}
-          alt="Dallian Luxe Hair boutique salon at Mountain Mall Nairobi"
+          alt="Dallian Luxe boutique salon at Mountain Mall Nairobi"
           fill
           sizes="100vw"
           className="object-cover opacity-35"

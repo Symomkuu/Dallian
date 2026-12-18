@@ -5,31 +5,31 @@ import { Scale, FileCheck, Shield, Mail, Phone, MapPin } from 'lucide-react';
 import { brand } from '@/data/brand';
 
 export const metadata: Metadata = {
-  title: 'Terms & Conditions | Dallian Luxe Hair Nairobi',
+  title: 'Terms & Conditions | Dallian Luxe Nairobi',
   description:
-    'Read the official Terms and Conditions for purchases, salon bookings, and customer agreements at Dallian Luxe Hair in Nairobi, Kenya.',
+    'Read the official Terms and Conditions for purchases, salon bookings, and customer agreements at Dallian Luxe in Nairobi, Kenya.',
   alternates: {
     canonical: 'https://dallian.online/terms',
   },
   openGraph: {
-    title: 'Terms & Conditions | Dallian Luxe Hair Nairobi',
+    title: 'Terms & Conditions | Dallian Luxe Nairobi',
     description:
-      'Official Terms and Conditions for purchases, salon bookings, and customer agreements at Dallian Luxe Hair.',
+      'Official Terms and Conditions for purchases, salon bookings, and customer agreements at Dallian Luxe.',
     url: 'https://dallian.online/terms',
-    siteName: 'Dallian Luxe Hair',
+    siteName: 'Dallian Luxe',
     images: [
       {
         url: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
         width: 1200,
         height: 630,
-        alt: 'Dallian Luxe Hair Terms and Conditions',
+        alt: 'Dallian Luxe Terms and Conditions',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Terms & Conditions | Dallian Luxe Hair Nairobi',
-    description: 'Terms and Conditions for Dallian Luxe Hair online and salon services.',
+    title: 'Terms & Conditions | Dallian Luxe Nairobi',
+    description: 'Terms and Conditions for Dallian Luxe online and salon services.',
     images: ['https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg'],
   },
 };
@@ -60,10 +60,10 @@ export default function TermsPage() {
     name: 'Terms and Conditions',
     url: 'https://dallian.online/terms',
     description:
-      'Official Terms and Conditions governing website usage, product orders, and studio appointments at Dallian Luxe Hair.',
+      'Official Terms and Conditions governing website usage, product orders, and studio appointments at Dallian Luxe.',
     publisher: {
       '@type': 'Organization',
-      name: 'Dallian Luxe Hair',
+      name: 'Dallian Luxe',
       logo: {
         '@type': 'ImageObject',
         url: 'https://dallian.online/logo.png',
@@ -138,7 +138,7 @@ export default function TermsPage() {
                 1. Agreement to Terms
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#1A1A1A]/75">
-                By accessing, browsing, or purchasing from Dallian Luxe Hair (&quot;dallian.online&quot; or &quot;the Studio&quot;), you acknowledge that you have read, understood, and agreed to be bound by these Terms & Conditions. For data privacy standards, please consult our{' '}
+                By accessing, browsing, or purchasing from Dallian Luxe (&quot;dallian.online&quot; or &quot;the Studio&quot;), you acknowledge that you have read, understood, and agreed to be bound by these Terms & Conditions. For data privacy standards, please consult our{' '}
                 <Link href="/privacy" className="text-[#C89D34] underline hover:text-[#1A1A1A]">
                   Privacy Policy
                 </Link>

@@ -2,7 +2,7 @@ import { brand } from '@/data/brand';
 import type { Product } from '@/types';
 import { absoluteUrl } from './seo';
 
-const SITE_NAME = brand.name || 'Dallian Luxe Hair';
+const SITE_NAME = brand.name || 'Dallian Luxe';
 const SITE_URL = 'https://dallian.online';
 
 export interface CategorySeoContext {
@@ -136,7 +136,7 @@ export function getCategorySeoContext(category: { name: string; slug: string }):
     faqs: [
       {
         question: `Where can I buy ${name.toLowerCase()} wigs in Nairobi?`,
-        answer: `You can order online directly from Dallian Luxe Hair (dallian.online) or visit our store at Mountain Mall, Thika Road, Nairobi for personalized fitting.`,
+        answer: `You can order online directly from Dallian Luxe (dallian.online) or visit our store at Mountain Mall, Thika Road, Nairobi for personalized fitting.`,
       },
       {
         question: `Do you deliver ${name.toLowerCase()} wigs outside Nairobi?`,
@@ -159,7 +159,7 @@ export function getStyleSeoContext(style: { name: string; slug: string }): Categ
   if (slug.includes('frontal') || slug.includes('13x4') || slug.includes('lace')) {
     return {
       intro:
-        'Explore 13x4 full frontal transparent lace wigs at Dallian Luxe Hair Nairobi. Featuring generous ear-to-ear parting space, transparent HD lace that melts invisibly into all complexions, and ultra-soft strands with the authentic touch and bounce of natural hair.',
+        'Explore 13x4 full frontal transparent lace wigs at Dallian Luxe Nairobi. Featuring generous ear-to-ear parting space, transparent HD lace that melts invisibly into all complexions, and ultra-soft strands with the authentic touch and bounce of natural hair.',
       careGuide:
         'Apply lace tint or powder foundation matching your scalp tone to the underside of the lace before installation. Cleanse gently with cool water, avoid rubbing the delicate lace grid, and secure with a satin melting band for a flawless finish.',
       highlights: [
@@ -189,7 +189,7 @@ export function getStyleSeoContext(style: { name: string; slug: string }): Categ
   }
 
   return {
-    intro: `Find the perfect ${name} texture wigs at Dallian Luxe Hair Nairobi. Hand-picked strands engineered for fluid movement, enviable volume, and realistic natural shine.`,
+    intro: `Find the perfect ${name} texture wigs at Dallian Luxe Nairobi. Hand-picked strands engineered for fluid movement, enviable volume, and realistic natural shine.`,
     careGuide: `To maintain defined ${name} texture, moisturize regularly with lightweight leave-in conditioner and detangle with a wide-tooth comb while damp.`,
     highlights: [
       `${name} Precision Texture`,
@@ -225,7 +225,7 @@ export function getCategoryKeywords(category: { name: string; slug: string }): s
       '100% human hair wigs kenya',
       'mountain mall thika road wigs',
       'same day wig delivery nairobi',
-      'dallian luxe hair',
+      'dallian luxe',
     ];
   }
 
@@ -244,7 +244,7 @@ export function getCategoryKeywords(category: { name: string; slug: string }): s
       'double drawn human hair wigs nairobi',
       'affordable virgin hair kenya',
       'same day wig delivery nairobi',
-      'dallian luxe hair nairobi',
+      'dallian luxe nairobi',
     ];
   }
 
@@ -271,7 +271,7 @@ export function getCategoryKeywords(category: { name: string; slug: string }): s
     `luxury ${name} wigs nairobi`,
     'wig shop mountain mall thika road',
     'same day wig delivery nairobi',
-    'dallian luxe hair',
+    'dallian luxe',
   ];
 }
 
@@ -287,7 +287,7 @@ export function getStyleKeywords(style: { name: string; slug: string }): string[
     `glueless ${name} wigs nairobi`,
     'wig shop mountain mall thika road',
     'same day wig delivery nairobi',
-    'dallian luxe hair',
+    'dallian luxe',
   ];
 }
 
@@ -355,7 +355,7 @@ export function buildCategoryJsonLd(
         const productUrl = `${SITE_URL}/product/${encodeURIComponent(product.slug)}`;
         const itemDescription =
           product.description?.trim() ||
-          `Buy ${product.name} wig at Dallian Luxe Hair Nairobi. Same-day delivery across Nairobi and nationwide courier in Kenya.`;
+          `Buy ${product.name} wig at Dallian Luxe Nairobi. Same-day delivery across Nairobi and nationwide courier in Kenya.`;
 
         const productItem: Record<string, unknown> = {
           '@type': 'Product',

@@ -63,7 +63,7 @@ def send_order_confirmation_email(order: Order) -> bool:
         )
         return False
 
-    subject = f"Order received — {order.order_number} | Dallian Luxe Hair"
+    subject = f"Order received — {order.order_number} | Dallian Luxe"
     text_body = render_to_string(
         "orders/order_confirmation_email.txt",
         context,
@@ -145,7 +145,7 @@ def send_new_order_notification_email(order: Order) -> bool:
         context,
     )
     email = EmailMultiAlternatives(
-        subject=f"New order {order.order_number} | Dallian Luxe Hair",
+        subject=f"New order {order.order_number} | Dallian Luxe",
         body=body,
         from_email=from_email,
         to=["dallianltd@gmail.com"],

@@ -26,7 +26,7 @@ const colorSet = {
 };
 
 const careNote =
-'Care and styling guidance for this piece is published by Dallian Luxe Hair in the Wig Care Guide.';
+'Care and styling guidance for this piece is published by Dallian Luxe in the Wig Care Guide.';
 
 export const products: Product[] = [
 {
@@ -49,7 +49,7 @@ export const products: Product[] = [
   shortDescription:
   'A soft, flowing wave with natural movement — our most requested everyday luxury piece.',
   description:
-  'The Luxury Body Wave is a premium human hair wig with a relaxed, flowing wave pattern that holds its shape through the day. Details such as density, cap construction and lace finish are configured per batch by the Dallian Luxe Hair team and confirmed at purchase.',
+  'The Luxury Body Wave is a premium human hair wig with a relaxed, flowing wave pattern that holds its shape through the day. Details such as density, cap construction and lace finish are configured per batch by the Dallian Luxe team and confirmed at purchase.',
   features: ['Premium Quality', 'Elegant Finish', 'Comfortable Fit', 'Carefully Selected'],
   specifications: [
   { label: 'Hair Type', value: 'Premium Human Hair' },

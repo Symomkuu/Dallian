@@ -36,7 +36,7 @@ export function Logo({ onDark, compact, className, to = '/' }: LogoProps) {
           )}>
           DALLIAN
         </span>
-        <span className="mt-0.5 sm:mt-1 text-[8px] sm:text-[9px] font-medium tracking-[0.25em] sm:tracking-[0.34em] text-gold truncate">LUXE HAIR</span>
+        <span className="mt-0.5 sm:mt-1 text-[9px] sm:text-[10px] font-semibold tracking-[0.34em] sm:tracking-[0.44em] text-gold truncate">LUXE</span>
         {!compact &&
         <span className={cx('mt-1 hidden text-[9px] tracking-wide lg:block', onDark ? 'text-cream/45' : 'text-ink/45')}>
             {brand.tagline}

@@ -18,9 +18,9 @@ const siteUrl = (
 ).replace(/\/+$/, '');
 const outfitsUrl = `${siteUrl}/shop/outfits`;
 const outfitsImageUrl = `${siteUrl}/landscapedress1.jpg`;
-const outfitsTitle = 'Shop Outfits in Kenya | Dallian Luxe Hair';
+const outfitsTitle = 'Shop Outfits in Kenya | Dallian Luxe';
 const outfitsDescription =
-  'Shop curated clothing and outfits at Dallian Luxe Hair. Find versatile styles for everyday wear and special occasions, with delivery across Nairobi and Kenya.';
+  'Shop curated clothing and outfits at Dallian Luxe. Find versatile styles for everyday wear and special occasions, with delivery across Nairobi and Kenya.';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     'outfits in Nairobi',
     'everyday outfits Kenya',
     'occasion wear Kenya',
-    'Dallian Luxe Hair outfits',
+    'Dallian Luxe outfits',
   ],
   alternates: {
     canonical: '/shop/outfits',
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: '/landscapedress1.jpg',
-        alt: 'Outfit collection at Dallian Luxe Hair',
+        alt: 'Outfit collection at Dallian Luxe',
       },
     ],
   },
@@ -108,7 +108,7 @@ function getOutfitsSchema(products: Product[] | null) {
           '@type': 'ImageObject',
           '@id': `${outfitsUrl}#primaryimage`,
           url: outfitsImageUrl,
-          caption: 'Outfit collection at Dallian Luxe Hair',
+          caption: 'Outfit collection at Dallian Luxe',
         },
         breadcrumb: { '@id': `${outfitsUrl}#breadcrumb` },
         ...(products?.length ? { mainEntity: { '@id': catalogId } } : {}),

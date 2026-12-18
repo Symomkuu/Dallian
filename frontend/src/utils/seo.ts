@@ -8,7 +8,7 @@ export const jsonLd = (data: unknown): string =>
   JSON.stringify(data).replace(/</g, '\\u003c');
 
 /** Single fallback used for every byline, schema author and author box. */
-export const DEFAULT_AUTHOR_NAME = 'Dallian Luxe Hair Studio';
+export const DEFAULT_AUTHOR_NAME = 'Dallian Luxe Studio';
 
 /**
  * Next/Image optimisation switch. Stays OFF (unoptimized) until you allow your
@@ -32,12 +32,10 @@ export const absoluteUrl = (
 };
 
 const STUDIO_AUTHOR_NAMES = new Set([
-  'dallian luxe hair studio',
   'dallian luxe studio',
   'dallian luxe editorial team',
   'dallian editorial team',
   'editorial team',
-  'dallian luxe hair',
   'dallian luxe',
   'admin',
 ]);

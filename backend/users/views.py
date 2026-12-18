@@ -229,7 +229,7 @@ class ContactEnquiryView(PublicAPIView):
         target_recipient = "dallianltd@gmail.com"
 
         email_subject = f"[Dallian Contact Enquiry] {subject} - from {name}"
-        email_body = f"""You have received a new contact message from the Dallian Luxe Hair website:
+        email_body = f"""You have received a new contact message from the Dallian Luxe website:
 
 Customer Name: {name}
 Email Address: {email}

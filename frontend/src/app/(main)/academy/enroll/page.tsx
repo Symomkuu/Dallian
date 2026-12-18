@@ -11,7 +11,7 @@ interface AcademyEnrollmentPageProps {
 export const metadata: Metadata = {
   title: 'Enrol in Luxe Academy',
   description:
-    'Enquire about enrolling in Wig Training or Hair Extension Training at Dallian Luxe Hair Academy.',
+    'Enquire about enrolling in Wig Training or Hair Extension Training at Dallian Luxe Academy.',
   robots: { index: false, follow: true },
 };
 

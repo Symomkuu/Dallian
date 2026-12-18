@@ -1,4 +1,4 @@
-DALLIAN LUXE HAIR
+DALLIAN LUXE
 NEW ORDER RECEIVED
 
 Order {{ order.order_number }}

@@ -130,7 +130,7 @@ export function FloatingWhatsApp() {
     }
 
     const message = encodeURIComponent(
-      'Hello Dallian Luxe Hair, I have an inquiry about your luxury wigs.'
+      'Hello Dallian Luxe, I have an inquiry about your luxury wigs.'
     );
     const whatsappUrl = `https://wa.me/${brand.phoneIntl}?text=${message}`;
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
@@ -143,7 +143,7 @@ export function FloatingWhatsApp() {
       ref={buttonRef}
       role="button"
       tabIndex={0}
-      aria-label="Chat on WhatsApp with Dallian Luxe Hair"
+      aria-label="Chat on WhatsApp with Dallian Luxe"
       onClick={handleClick}
       onMouseDown={handleMouseDown}
       onTouchStart={handleTouchStart}

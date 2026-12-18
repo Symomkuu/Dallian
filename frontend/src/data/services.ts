@@ -106,9 +106,9 @@ export const servicesData: ServiceItem[] = [
           'Yes, rider pickup and delivery across Nairobi (and countrywide parcel courier) is available upon request when booking via WhatsApp.',
       },
     ],
-    seoTitle: 'Professional Wig Laundry & Deep Cleaning in Nairobi | Dallian Luxe Hair',
+    seoTitle: 'Professional Wig Laundry & Deep Cleaning in Nairobi | Dallian Luxe',
     seoDescription:
-      'Revitalize your human hair and Futura wigs with Dallian Luxe Hair professional wig laundry service at Mountain Mall, Nairobi. Deep clarifying, conditioning, and sanitization.',
+      'Revitalize your human hair and Futura wigs with Dallian Luxe professional wig laundry service at Mountain Mall, Nairobi. Deep clarifying, conditioning, and sanitization.',
   },
   {
     id: 'styling-and-curling',
@@ -185,7 +185,7 @@ export const servicesData: ServiceItem[] = [
           'Absolutely! When you book via WhatsApp or drop off your wig, simply share your reference photo and our stylists will match it.',
       },
     ],
-    seoTitle: 'Wig Styling, Curling & Silk Press in Nairobi | Dallian Luxe Hair',
+    seoTitle: 'Wig Styling, Curling & Silk Press in Nairobi | Dallian Luxe',
     seoDescription:
       'Expert wig styling, Hollywood waves, barrel curls, and bone straight pressing in Nairobi at Mountain Mall. Salon-grade thermal finishing for human hair and Futura wigs.',
   },
@@ -199,7 +199,7 @@ export const servicesData: ServiceItem[] = [
     shortDescription:
       'Experience a seamless, scalp-like melt. Includes professional braid down, skin-tone matching, lace customization, glueless or adhesive bonding, and personalized baby hair styling.',
     fullDescription:
-      'A luxury wig deserves an equally exquisite installation. At the Dallian Luxe Hair Studio located at Mountain Mall, Nairobi, our master stylists turn your lace piece into an undetectable second skin. We focus on natural hair preservation under flat precision cornrows, custom bleach knot simulation, lace tinting matched to your exact undertone, and flawless melting that withstands all-day wear.',
+      'A luxury wig deserves an equally exquisite installation. At the Dallian Luxe Studio located at Mountain Mall, Nairobi, our master stylists turn your lace piece into an undetectable second skin. We focus on natural hair preservation under flat precision cornrows, custom bleach knot simulation, lace tinting matched to your exact undertone, and flawless melting that withstands all-day wear.',
     pricing: 'From KSh 2,500',
     duration: '1 – 2 Hours (Studio Session)',
     image: '/40609846-8a62-42e1-acfb-284505ec078e.jpg',
@@ -266,7 +266,7 @@ export const servicesData: ServiceItem[] = [
     ],
     seoTitle: 'Wig Installation & HD Lace Melting in Nairobi | Dallian Studio',
     seoDescription:
-      'Book a luxury in-studio wig installation at Dallian Luxe Hair, Mountain Mall, Thika Road, Nairobi. HD lace melting, glueless install, braid downs, and edge styling.',
+      'Book a luxury in-studio wig installation at Dallian Luxe, Mountain Mall, Thika Road, Nairobi. HD lace melting, glueless install, braid downs, and edge styling.',
   },
   {
     id: 'wig-revamping',
@@ -343,9 +343,9 @@ export const servicesData: ServiceItem[] = [
           'You can drop it off at our studio at Mountain Mall, Thika Road, Nairobi, or send it via rider / parcel courier.',
       },
     ],
-    seoTitle: 'Wig Revamping & Restoration Services in Nairobi | Dallian Luxe Hair',
+    seoTitle: 'Wig Revamping & Restoration Services in Nairobi | Dallian Luxe',
     seoDescription:
-      'Restore dry, tangled, and worn wigs with Dallian Luxe Hair wig revamping service in Nairobi. Complete cap repair, deep silicone hydration, detangling, and restyling.',
+      'Restore dry, tangled, and worn wigs with Dallian Luxe wig revamping service in Nairobi. Complete cap repair, deep silicone hydration, detangling, and restyling.',
   },
 ];
 

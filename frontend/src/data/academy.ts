@@ -52,7 +52,7 @@ export const academyReasons = [
   },
   {
     title: 'Certification',
-    description: 'Graduate with a Dallian Luxe Hair Academy certificate.',
+    description: 'Graduate with a Dallian Luxe Academy certificate.',
   },
   {
     title: 'Business skills',
@@ -69,7 +69,7 @@ export const academyPrograms: AcademyProgram[] = [
     shortDescription:
       'From flawless installs to full restorations, master the skills a wig artist needs.',
     description:
-      'Learn wig installation, styling and restoration with practical Wig Training at Dallian Luxe Hair Academy in Nairobi. The programme covers care, customisation and professional finishing, with enquiries welcome from across Kenya.',
+      'Learn wig installation, styling and restoration with practical Wig Training at Dallian Luxe Academy in Nairobi. The programme covers care, customisation and professional finishing, with enquiries welcome from across Kenya.',
     enrollmentLabel: 'Enroll in Wig Training',
     highlights: [
       'Wig installation & application',
@@ -141,7 +141,7 @@ export const academyPrograms: AcademyProgram[] = [
     shortDescription:
       'Build practical skills in I-Tip, K-Tip and Nano-Link extension techniques.',
     description:
-      'Learn I-Tip, K-Tip and Nano-Link extension techniques with Hair Extension Training at Dallian Luxe Hair Academy in Nairobi. Build practical application and aftercare skills, with enquiries welcome from across Kenya.',
+      'Learn I-Tip, K-Tip and Nano-Link extension techniques with Hair Extension Training at Dallian Luxe Academy in Nairobi. Build practical application and aftercare skills, with enquiries welcome from across Kenya.',
     enrollmentLabel: 'Enroll in Extension Training',
     highlights: [
       'I-Tip extensions',
@@ -223,7 +223,7 @@ export const academyFaqs: AcademyFaq[] = [
   {
     question: 'Will I receive a certificate?',
     answer:
-      'The Academy awards a Dallian Luxe Hair Academy certificate. Ask the team about the completion requirements for your chosen programme.',
+      'The Academy awards a Dallian Luxe Academy certificate. Ask the team about the completion requirements for your chosen programme.',
   },
 ];
 

@@ -163,7 +163,7 @@ export function CategoriesPageClient() {
             Explore by Category
           </h1>
           <p className="mt-3.5 text-sm leading-relaxed text-ink/75 sm:mt-5 sm:text-base lg:text-lg">
-            Every Dallian Luxe Hair piece is crafted to an uncompromising standard. Choose the range that aligns with your routine and personal aesthetic.
+            Every Dallian Luxe piece is crafted to an uncompromising standard. Choose the range that aligns with your routine and personal aesthetic.
           </p>
         </div>
 

@@ -533,7 +533,7 @@ export default function CheckoutPage() {
                 <div className="border-b border-ink/10 pb-5">
                   <h2 className="font-serif text-xl sm:text-2xl text-ink">Choose Delivery Method</h2>
                   <p className="mt-1 text-xs sm:text-sm text-ink/60">
-                    Select how you would like to receive your Dallian Luxe Hair parcel.
+                    Select how you would like to receive your Dallian Luxe parcel.
                   </p>
                 </div>
 

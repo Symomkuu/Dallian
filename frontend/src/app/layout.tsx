@@ -19,9 +19,9 @@ const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || 'yqj8xs
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Dallian Luxe Hair | Premium Wigs, Weaves & Studio Services Nairobi',
+    default: 'Dallian Luxe | Premium Wigs, Weaves & Studio Services Nairobi',
     // Child pages supply the page name only. Use title: { absolute: '...' } to skip this suffix.
-    template: '%s | Dallian Luxe Hair Nairobi',
+    template: '%s | Dallian Luxe Nairobi',
   },
   // ~155 characters so Google doesn't truncate it
   description:
@@ -46,11 +46,11 @@ export const metadata: Metadata = {
     'wig studio mountain mall thika road',
     'same day wig delivery nairobi',
     'wigs price in kenya',
-    'dallian luxe hair',
+    'dallian luxe',
   ],
-  authors: [{ name: 'Dallian Luxe Hair Studio' }],
-  creator: 'Dallian Luxe Hair',
-  publisher: 'Dallian Luxe Hair',
+  authors: [{ name: 'Dallian Luxe Studio' }],
+  creator: 'Dallian Luxe',
+  publisher: 'Dallian Luxe',
   formatDetection: {
     email: true,
     address: true,
@@ -60,8 +60,8 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_KE',
     url: siteUrl,
-    siteName: 'Dallian Luxe Hair',
-    title: 'Dallian Luxe Hair | Premium Wigs, Weaves & Studio Services Nairobi',
+    siteName: 'Dallian Luxe',
+    title: 'Dallian Luxe | Premium Wigs, Weaves & Studio Services Nairobi',
     description:
       'Nairobi’s premier destination for raw human hair, Japanese Futura wigs, HD lace melting, and professional wig care at Mountain Mall.',
     images: [
@@ -69,13 +69,13 @@ export const metadata: Metadata = {
         url: '/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
         width: 1200,
         height: 630,
-        alt: 'Dallian Luxe Hair Luxury Wig Collection Nairobi',
+        alt: 'Dallian Luxe Luxury Wig Collection Nairobi',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Dallian Luxe Hair | Premium Wigs & Studio Services Nairobi',
+    title: 'Dallian Luxe | Premium Wigs & Studio Services Nairobi',
     description:
       'Explore luxury virgin human hair, Japanese Futura wigs, and professional salon care in Nairobi at Mountain Mall.',
     images: ['/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg'],

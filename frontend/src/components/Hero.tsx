@@ -58,17 +58,17 @@ function HeroTypewriter() {
 const heroSlides = [
   {
     src: imagery.homepageClothing1,
-    alt: 'Clothing collection available at Dallian Luxe Hair',
+    alt: 'Clothing collection available at Dallian Luxe',
     position: 'object-center',
   },
   {
     src: imagery.hero,
-    alt: 'Model wearing a long chestnut body wave wig from Dallian Luxe Hair Nairobi',
+    alt: 'Model wearing a long chestnut body wave wig from Dallian Luxe Nairobi',
     position: 'object-[55%_center] md:object-[60%_center]',
   },
   {
     src: imagery.homepageClothing2,
-    alt: 'Curated outfits available at Dallian Luxe Hair',
+    alt: 'Curated outfits available at Dallian Luxe',
     position: 'object-center',
   },
   {
@@ -145,7 +145,7 @@ export function Hero() {
           >
             <span className="h-px w-10 bg-amber-400/80 sm:w-12" />
             <p className="text-[10px] font-medium tracking-[0.25em] uppercase text-amber-300/95 sm:text-[11px] sm:tracking-[0.3em]">
-              Dallian Luxe Hair
+              Dallian Luxe
             </p>
           </motion.div>
 

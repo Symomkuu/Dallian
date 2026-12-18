@@ -4,7 +4,7 @@ import { HomePageClient } from '@/components/HomePageClient';
 
 export const metadata: Metadata = {
   title: {
-    absolute: 'Dallian Luxe Hair | Premium Virgin Human Hair & Japanese Futura Wigs Nairobi',
+    absolute: 'Dallian Luxe | Premium Virgin Human Hair & Japanese Futura Wigs Nairobi',
   },
   description:
     'Discover 100% virgin human hair wigs, glueless HD lace frontals, bone straight units, and Japanese Futura wigs in Nairobi. Visit our Mountain Mall studio for professional wig revamping, washing, installation, and same-day delivery across Kenya.',
@@ -25,17 +25,17 @@ export const metadata: Metadata = {
     'bob wigs nairobi',
     'wig shop mountain mall thika road',
     'same day wig delivery nairobi',
-    'dallian luxe hair',
+    'dallian luxe',
   ],
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: 'Dallian Luxe Hair | Premium Wigs, Weaves & Studio Services Nairobi',
+    title: 'Dallian Luxe | Premium Wigs, Weaves & Studio Services Nairobi',
     description:
       'Shop salon-grade human hair wigs and Japanese Futura  pieces in Kenya. In-studio HD lace melting, custom wig laundry, and doorstep delivery across Nairobi.',
     url: '/',
-    siteName: 'Dallian Luxe Hair',
+    siteName: 'Dallian Luxe',
     locale: 'en_KE',
     type: 'website',
     images: [
@@ -43,13 +43,13 @@ export const metadata: Metadata = {
         url: '/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
         width: 1200,
         height: 630,
-        alt: 'Dallian Luxe Hair - Luxury Wigs and Studio Care in Nairobi',
+        alt: 'Dallian Luxe - Luxury Wigs and Studio Care in Nairobi',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Dallian Luxe Hair | Luxury Wigs & Studio Care Nairobi',
+    title: 'Dallian Luxe | Luxury Wigs & Studio Care Nairobi',
     description:
       'Shop 100% virgin human hair and Futura  wigs. Professional wig installation & laundry at Mountain Mall, Nairobi.',
     images: ['/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg'],
@@ -62,7 +62,7 @@ const homeSchema = {
     {
       '@type': ['HairSalon', 'BeautySalon', 'Store'],
       '@id': 'https://dallian.online/#organization',
-      name: 'Dallian Luxe Hair',
+      name: 'Dallian Luxe',
       url: 'https://dallian.online',
       logo: 'https://dallian.online/logo.png',
       image: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
@@ -114,7 +114,7 @@ const homeSchema = {
       '@type': 'WebSite',
       '@id': 'https://dallian.online/#website',
       url: 'https://dallian.online',
-      name: 'Dallian Luxe Hair',
+      name: 'Dallian Luxe',
       description:
         'Luxury Wigs, HD Lace Frontals, Weaves & Studio Care Services in Nairobi, Kenya',
       publisher: {

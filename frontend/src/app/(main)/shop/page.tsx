@@ -19,17 +19,17 @@ export const metadata: Metadata = {
     'japanese futura wigs',
     'wig shop mountain mall thika road',
     'same day wig delivery nairobi',
-    'dallian luxe hair',
+    'dallian luxe',
   ],
   alternates: {
     canonical: '/shop',
   },
   openGraph: {
-    title: 'Shop Premium Wigs & Weaves | Dallian Luxe Hair Nairobi',
+    title: 'Shop Premium Wigs & Weaves | Dallian Luxe Nairobi',
     description:
       'Explore salon-grade virgin human hair and heat-resistant Futura wigs. In-stock units ready for immediate delivery across Kenya.',
     url: '/shop',
-    siteName: 'Dallian Luxe Hair',
+    siteName: 'Dallian Luxe',
     locale: 'en_KE',
     type: 'website',
     images: [
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
         url: '/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
         width: 1200,
         height: 630,
-        alt: 'Dallian Luxe Hair Wigs Catalogue Nairobi',
+        alt: 'Dallian Luxe Wigs Catalogue Nairobi',
       },
     ],
   },
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Shop Luxury Wigs & Human Hair Extensions Nairobi',
     description:
-      'Shop 100% virgin human hair & Japanese Futura wigs online at Dallian Luxe Hair.',
+      'Shop 100% virgin human hair & Japanese Futura wigs online at Dallian Luxe.',
     images: ['/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg'],
   },
 };
@@ -57,14 +57,14 @@ const shopSchema = {
       '@type': 'CollectionPage',
       '@id': 'https://dallian.online/shop#webpage',
       url: 'https://dallian.online/shop',
-      name: 'Shop Luxury Wigs & Human Hair Extensions | Dallian Luxe Hair',
+      name: 'Shop Luxury Wigs & Human Hair Extensions | Dallian Luxe',
       description:
         'Explore raw virgin human hair wigs, HD lace closures, frontals, and Japanese Futura wigs pieces in Nairobi, Kenya.',
       isPartOf: {
         '@type': 'WebSite',
         '@id': 'https://dallian.online/#website',
         url: 'https://dallian.online',
-        name: 'Dallian Luxe Hair',
+        name: 'Dallian Luxe',
       },
       breadcrumb: {
         '@type': 'BreadcrumbList',
@@ -87,7 +87,7 @@ const shopSchema = {
     {
       '@type': 'OfferCatalog',
       '@id': 'https://dallian.online/shop#catalog',
-      name: 'Dallian Luxe Hair Wig & Extension Collection',
+      name: 'Dallian Luxe Wig & Extension Collection',
       itemListElement: [
         {
           '@type': 'OfferCatalog',

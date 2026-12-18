@@ -1,4 +1,4 @@
-DALLIAN LUXE HAIR
+DALLIAN LUXE
 Smart Choices for Luxury Looks
 
 Order received
@@ -39,6 +39,6 @@ PAYMENT
 
 Questions? Reply to this email or contact {{ support_email }}.
 
-Dallian Luxe Hair
+Dallian Luxe
 Mountain Mall, Thika Road
 Nairobi, Kenya

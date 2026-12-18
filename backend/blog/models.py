@@ -1,4 +1,4 @@
-"""Blog and News models for Dallian Luxe Hair."""
+"""Blog and News models for Dallian Luxe."""
 
 from django.conf import settings
 from django.db import models

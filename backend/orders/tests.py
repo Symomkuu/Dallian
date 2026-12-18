@@ -108,7 +108,7 @@ class CheckoutTests(TestCase):
         self.assertIn("KSh 50,000", confirmation.body)
         self.assertIn("KSh 50,300", confirmation.body)
         self.assertEqual(len(confirmation.alternatives), 1)
-        self.assertIn("DALLIAN LUXE HAIR", confirmation.alternatives[0].content)
+        self.assertIn("DALLIAN LUXE", confirmation.alternatives[0].content)
         self.assertIn("KSh 50,300", confirmation.alternatives[0].content)
         tracking_url = (
             f"https://dallian.online/track?order_number={response.data['order_number']}#order-status"

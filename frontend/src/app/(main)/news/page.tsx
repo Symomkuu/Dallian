@@ -6,10 +6,10 @@ import { brand } from '@/data/brand';
 import { absoluteUrl, buildAuthorSchema, jsonLd } from '@/utils/seo';
 
 export const metadata: Metadata = {
-  // The root layout template appends " | Dallian Luxe Hair Nairobi"
+  // The root layout template appends " | Dallian Luxe Nairobi"
   title: 'Latest News & Hair Guides',
   description:
-    'Read expert wig maintenance tips, HD lace care rituals, virgin hair trends, and salon styling secrets from Dallian Luxe Hair in Nairobi, Kenya.',
+    'Read expert wig maintenance tips, HD lace care rituals, virgin hair trends, and salon styling secrets from Dallian Luxe in Nairobi, Kenya.',
   alternates: {
     canonical: 'https://dallian.online/news',
   },
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Latest News & Hair Care Guides | Dallian Luxe Hair Studio Nairobi',
+    title: 'Latest News & Hair Care Guides | Dallian Luxe Studio Nairobi',
     description:
       'Expert advice on virgin hair wigs, HD lace care, and luxury styling rituals in Nairobi, Kenya.',
     url: 'https://dallian.online/news',
@@ -37,13 +37,13 @@ export const metadata: Metadata = {
         url: 'https://dallian.online/shop-hero.jpg',
         width: 1200,
         height: 630,
-        alt: 'Dallian Luxe Hair Journal & News',
+        alt: 'Dallian Luxe Journal & News',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Latest News & Hair Care Guides | Dallian Luxe Hair Nairobi',
+    title: 'Latest News & Hair Care Guides | Dallian Luxe Nairobi',
     description:
       'Expert advice on virgin hair wigs, HD lace care, and luxury styling rituals in Nairobi, Kenya.',
     images: ['https://dallian.online/shop-hero.jpg'],
@@ -102,7 +102,7 @@ export default async function NewsListingPage() {
   const blogListSchema = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
-    name: 'Dallian Luxe Hair Journal & News',
+    name: 'Dallian Luxe Journal & News',
     url: 'https://dallian.online/news',
     description:
       'Professional hair guides, HD lace maintenance tutorials, and luxury wig insights from Nairobi, Kenya.',
