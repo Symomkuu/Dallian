@@ -3,6 +3,7 @@
 import logging
 import smtplib
 from decimal import Decimal
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
@@ -47,7 +48,10 @@ def send_order_confirmation_email(order: Order) -> bool:
             part for part in (order.delivery_address, order.delivery_city) if part
         )
         or "To be confirmed",
-        "tracking_url": f"{settings.FRONTEND_URL}/track",
+        "tracking_url": (
+            f"{settings.FRONTEND_URL}/track?"
+            f"{urlencode({'order_number': order.order_number})}#order-status"
+        ),
         "support_email": "dallianltd@gmail.com",
     }
 
@@ -92,6 +96,79 @@ def send_order_confirmation_email(order: Order) -> bool:
             "Email backend did not send order confirmation for %s to %s.",
             order.order_number,
             order.customer_email,
+        )
+        return False
+
+    return True
+
+
+def send_new_order_notification_email(order: Order) -> bool:
+    """Notify the store when a customer places an order."""
+    order = Order.objects.prefetch_related("items").get(pk=order.pk)
+    if settings.EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend":
+        logger.warning(
+            "New order notification for %s was not emailed: the console email backend is active.",
+            order.order_number,
+        )
+        return False
+
+    from_email = settings.DEFAULT_FROM_EMAIL or settings.EMAIL_HOST_USER
+    if not from_email:
+        logger.error(
+            "Could not send new order notification for %s: no sender address is configured.",
+            order.order_number,
+        )
+        return False
+
+    line_items = [
+        {
+            "item": item,
+            "unit_price": _format_ksh(item.unit_price),
+            "total_price": _format_ksh(item.total_price),
+        }
+        for item in order.items.all()
+    ]
+    delivery_location = ", ".join(
+        part for part in (order.delivery_address, order.delivery_city) if part
+    ) or "To be confirmed"
+    context = {
+        "order": order,
+        "line_items": line_items,
+        "delivery_location": delivery_location,
+        "subtotal": _format_ksh(order.subtotal),
+        "delivery_fee": _format_ksh(order.delivery_fee),
+        "discount_amount": _format_ksh(order.discount_amount),
+        "total_amount": _format_ksh(order.total_amount),
+    }
+    body = render_to_string(
+        "orders/new_order_notification_email.txt",
+        context,
+    )
+    email = EmailMultiAlternatives(
+        subject=f"New order {order.order_number} | Dallian Luxe Hair",
+        body=body,
+        from_email=from_email,
+        to=["dallianltd@gmail.com"],
+        reply_to=[order.customer_email],
+    )
+    email.attach_alternative(
+        render_to_string("orders/new_order_notification_email.html", context),
+        "text/html",
+    )
+
+    try:
+        sent_count = email.send(fail_silently=False)
+    except (OSError, smtplib.SMTPException):
+        logger.exception(
+            "Could not send new order notification for %s to dallianltd@gmail.com.",
+            order.order_number,
+        )
+        return False
+
+    if sent_count != 1:
+        logger.error(
+            "Email backend did not send new order notification for %s to dallianltd@gmail.com.",
+            order.order_number,
         )
         return False
 

@@ -868,6 +868,7 @@ export interface BackendOrderDetail {
   id: number;
   order_number: string;
   confirmation_email_sent: boolean;
+  merchant_notification_email_sent: boolean;
   is_guest: boolean;
   customer_name: string;
   customer_email: string;

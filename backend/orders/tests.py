@@ -10,7 +10,11 @@ from unittest.mock import patch
 
 from catalog.models import Category, Product
 from catalog.services import assign_slug
-from orders.models import Order, OrderStatus
+from orders.emails import (
+    send_new_order_notification_email,
+    send_order_confirmation_email,
+)
+from orders.models import Order, OrderItem, OrderStatus
 from rest_framework_simplejwt.tokens import RefreshToken
 from users.cookies import ACCESS_COOKIE
 
@@ -20,6 +24,7 @@ User = get_user_model()
 @override_settings(
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
     DEFAULT_FROM_EMAIL="orders@dallian.online",
+    FRONTEND_URL="https://dallian.online",
 )
 class CheckoutTests(TestCase):
     def setUp(self):
@@ -59,6 +64,7 @@ class CheckoutTests(TestCase):
                 {
                     "product_id": str(self.product.id),
                     "product_name": self.product.name,
+                    "product_image": "https://images.example.com/luxe-wig.jpg",
                     "unit_price": "25000.00",
                     "quantity": 2,
                     "size": "Medium",
@@ -92,7 +98,8 @@ class CheckoutTests(TestCase):
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertTrue(response.data["confirmation_email_sent"])
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertTrue(response.data["merchant_notification_email_sent"])
+        self.assertEqual(len(mail.outbox), 2)
 
         confirmation = mail.outbox[0]
         self.assertEqual(confirmation.to, ["amina@example.com"])
@@ -103,6 +110,65 @@ class CheckoutTests(TestCase):
         self.assertEqual(len(confirmation.alternatives), 1)
         self.assertIn("DALLIAN LUXE HAIR", confirmation.alternatives[0].content)
         self.assertIn("KSh 50,300", confirmation.alternatives[0].content)
+        tracking_url = (
+            f"https://dallian.online/track?order_number={response.data['order_number']}#order-status"
+        )
+        self.assertIn(tracking_url, confirmation.body)
+        self.assertIn(f'href="{tracking_url}"', confirmation.alternatives[0].content)
+        self.assertIn(
+            'src="https://images.example.com/luxe-wig.jpg"',
+            confirmation.alternatives[0].content,
+        )
+
+        notification = mail.outbox[1]
+        self.assertEqual(notification.to, ["dallianltd@gmail.com"])
+        self.assertIn(response.data["order_number"], notification.subject)
+        self.assertIn("Amina Mwangi", notification.body)
+        self.assertIn("amina@example.com", notification.body)
+        self.assertIn("Luxury Silk Straight", notification.body)
+        self.assertIn("KSh 50,300", notification.body)
+        self.assertEqual(len(notification.alternatives), 1)
+        self.assertIn("A customer has placed an order", notification.alternatives[0].content)
+        self.assertIn(response.data["order_number"], notification.alternatives[0].content)
+        self.assertIn("Luxury Silk Straight", notification.alternatives[0].content)
+        self.assertIn("KSh 50,300", notification.alternatives[0].content)
+        self.assertIn(
+            'src="https://images.example.com/luxe-wig.jpg"',
+            notification.alternatives[0].content,
+        )
+
+    def test_order_email_images_use_prefetched_item_snapshots(self):
+        order = Order.objects.create(
+            customer_name="Amina Mwangi",
+            customer_email="amina@example.com",
+            customer_phone="+254712345678",
+        )
+        OrderItem.objects.bulk_create(
+            [
+                OrderItem(
+                    order=order,
+                    product=self.product,
+                    product_name=self.product.name,
+                    product_image=f"https://images.example.com/wig-{index}.jpg",
+                    unit_price=Decimal("25000.00"),
+                    quantity=1,
+                    total_price=Decimal("25000.00"),
+                )
+                for index in range(2)
+            ]
+        )
+
+        with self.assertNumQueries(2):
+            self.assertTrue(send_order_confirmation_email(order))
+        confirmation_html = mail.outbox[-1].alternatives[0].content
+        self.assertIn('src="https://images.example.com/wig-0.jpg"', confirmation_html)
+        self.assertIn('src="https://images.example.com/wig-1.jpg"', confirmation_html)
+
+        with self.assertNumQueries(2):
+            self.assertTrue(send_new_order_notification_email(order))
+        merchant_html = mail.outbox[-1].alternatives[0].content
+        self.assertIn('src="https://images.example.com/wig-0.jpg"', merchant_html)
+        self.assertIn('src="https://images.example.com/wig-1.jpg"', merchant_html)
 
     @patch("orders.emails.EmailMultiAlternatives.send", return_value=0)
     def test_checkout_succeeds_and_reports_when_email_is_not_sent(self, _mock_send):
@@ -114,6 +180,7 @@ class CheckoutTests(TestCase):
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertFalse(response.data["confirmation_email_sent"])
+        self.assertFalse(response.data["merchant_notification_email_sent"])
         self.assertEqual(Order.objects.count(), 1)
 
     def test_authenticated_checkout_links_user(self):

@@ -34,6 +34,11 @@
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
                   {% for line in line_items %}
                     <tr>
+                      <td width="76" style="padding:14px 12px 14px 0;border-top:1px solid #eee7de;vertical-align:top;">
+                        {% if line.item.product_image %}
+                          <img src="{{ line.item.product_image }}" alt="{{ line.item.product_name }}" width="64" height="72" style="display:block;width:64px;height:72px;border:0;border-radius:8px;object-fit:cover;">
+                        {% endif %}
+                      </td>
                       <td style="padding:14px 0;border-top:1px solid #eee7de;vertical-align:top;">
                         <p style="margin:0;color:#241915;font-size:13px;font-weight:bold;line-height:1.5;">{{ line.item.product_name }}</p>
                         {% if line.item.selected_size %}<p style="margin:4px 0 0;color:#786e68;font-size:11px;">Size: {{ line.item.selected_size }}</p>{% endif %}

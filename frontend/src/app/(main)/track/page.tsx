@@ -61,7 +61,7 @@ function TrackOrderContent() {
 
   const [orderNumber, setOrderNumber] = useState(initialId);
   const [contact, setContact] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(Boolean(initialId));
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<BackendOrderDetail | null>(null);
   const [copied, setCopied] = useState(false);
@@ -118,6 +118,15 @@ function TrackOrderContent() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialId]);
+
+  useEffect(() => {
+    if (order && window.location.hash === '#order-status') {
+      document.getElementById('order-status')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }
+  }, [order]);
 
   const handleCopyOrderNumber = () => {
     if (order?.order_number) {
@@ -215,7 +224,10 @@ function TrackOrderContent() {
         {order && (
           <div className="mt-8 space-y-6">
             {/* Status Banner */}
-            <div className="rounded-2xl border border-ink/10 bg-white p-6 sm:p-8 shadow-xs">
+            <div
+              id="order-status"
+              className="scroll-mt-24 rounded-2xl border border-ink/10 bg-white p-6 sm:p-8 shadow-xs"
+            >
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/10 pb-6">
                 <div>
                   <div className="flex items-center gap-2">

@@ -91,6 +91,7 @@ export default function CheckoutPage() {
 
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [orderPlaced, setOrderPlaced] = useState(false);
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -215,6 +216,7 @@ export default function CheckoutPage() {
         },
       });
 
+      setOrderPlaced(true);
       navigate('/order-confirmed');
     } catch (err: unknown) {
       const message =
@@ -236,6 +238,28 @@ export default function CheckoutPage() {
           <div className="h-64 w-full rounded-lg bg-ink/5" />
         </div>
       </div>
+    );
+  }
+
+  if (orderPlaced) {
+    return (
+      <main className="mx-auto max-w-page px-5 py-20 text-center sm:px-8" role="status" aria-live="polite">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+          <CheckIcon className="h-8 w-8" />
+        </div>
+        <h1 className="mt-5 font-serif text-2xl text-ink sm:text-3xl">Your Order Was Placed Successfully</h1>
+        <p className="mx-auto mt-2 max-w-md text-sm text-ink/60">
+          Your order is confirmed. You can view the full confirmation and order details now.
+        </p>
+        <div className="mt-8">
+          <Link
+            href="/order-confirmed"
+            className="inline-flex h-12 items-center justify-center bg-black px-8 text-xs font-semibold uppercase tracking-widest text-white transition hover:bg-neutral-800"
+          >
+            View Order Confirmation
+          </Link>
+        </div>
+      </main>
     );
   }
 
@@ -263,7 +287,22 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5]/80 pb-20">
+    <div className="min-h-screen bg-[#FAF8F5]/80 pb-20" aria-busy={submitting}>
+      {submitting && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 px-5"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="flex w-full max-w-sm flex-col items-center rounded-xl bg-white px-8 py-9 text-center shadow-xl">
+            <span className="h-10 w-10 animate-spin rounded-full border-4 border-ink/15 border-t-chestnut" aria-hidden="true" />
+            <p className="mt-5 font-serif text-xl text-ink">Placing Your Order</p>
+            <p className="mt-2 text-sm text-ink/60">
+              Please wait while we securely submit your order. Do not close this page.
+            </p>
+          </div>
+        </div>
+      )}
       {/* Mobile Collapsible Order Summary Bar */}
       <div className="border-b border-ink/10 bg-white lg:hidden">
         <button

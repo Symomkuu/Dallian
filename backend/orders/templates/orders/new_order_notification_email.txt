@@ -1,0 +1,33 @@
+DALLIAN LUXE HAIR
+NEW ORDER RECEIVED
+
+Order {{ order.order_number }}
+Placed {{ order.created_at|date:"j F Y, g:i A" }}
+
+CUSTOMER
+{{ order.customer_name }}
+{{ order.customer_email }}
+{{ order.customer_phone }}
+
+DELIVERY
+{{ order.delivery_method }}
+{{ delivery_location }}
+
+PAYMENT
+{{ order.get_payment_method_display }} — {{ order.get_payment_status_display }}
+
+ITEMS
+{% for line in line_items %}- {{ line.item.product_name }}
+  {% if line.item.product_image %}Image: {{ line.item.product_image }}
+  {% endif %}
+  Qty {{ line.item.quantity }} × {{ line.unit_price }} = {{ line.total_price }}
+{% endfor %}
+Subtotal: {{ subtotal }}
+{% if order.discount_code %}Discount ({{ order.discount_code }}): -{{ discount_amount }}
+{% endif %}Delivery fee: {{ delivery_fee }}
+ORDER TOTAL: {{ total_amount }}
+
+{% if order.customer_notes %}CUSTOMER NOTE
+{{ order.customer_notes }}
+
+{% endif %}Reply to this email to contact the customer.

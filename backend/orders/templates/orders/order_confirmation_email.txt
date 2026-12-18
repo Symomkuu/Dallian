@@ -13,6 +13,7 @@ Placed: {{ order.created_at|date:"j F Y, g:i A" }}
 YOUR ITEMS
 {% for line in line_items %}
 {{ line.item.product_name }}
+{% if line.item.product_image %}Image: {{ line.item.product_image }}{% endif %}
 {% if line.item.selected_size %}Size: {{ line.item.selected_size }}{% endif %}
 {% if line.item.selected_color %}Colour: {{ line.item.selected_color }}{% endif %}
 {% if line.item.selected_length %}Length: {{ line.item.selected_length }} in{% endif %}
