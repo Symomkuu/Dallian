@@ -5,11 +5,11 @@ from typing import Any, Optional
 from uuid import UUID
 
 from django.db import transaction
-from django.db.models import F
+from django.db.models import Prefetch, Q
 from collections import defaultdict
 from users.models import User
 
-from catalog.models import Product
+from catalog.models import Product, ProductColor
 from orders.models import Order, OrderItem, OrderStatus, PaymentStatus
 
 
@@ -24,6 +24,14 @@ def process_checkout(
     items_data = validated_data["items"]
     delivery_fee = Decimal(str(validated_data.get("delivery_fee") or 0))
     discount_code = validated_data.get("discount_code", "").strip().upper()
+    numeric_product_ids = set()
+    product_slugs = set()
+    for item in items_data:
+        product_id = str(item["product_id"])
+        if product_id.isdecimal():
+            numeric_product_ids.add(int(product_id))
+        else:
+            product_slugs.add(product_id)
 
     with transaction.atomic():
         # 1. Initialize Order shell
@@ -45,6 +53,18 @@ def process_checkout(
         )
         order.save()
 
+        products = Product.objects.filter(
+            Q(id__in=numeric_product_ids) | Q(slug__in=product_slugs)
+        ).prefetch_related(
+            "images",
+            Prefetch(
+                "colors",
+                queryset=ProductColor.objects.filter(is_active=True).select_related("image"),
+            ),
+        )
+        products_by_id = {product.id: product for product in products}
+        products_by_slug = {product.slug: product for product in products}
+
         subtotal = Decimal("0.00")
 
         # 2. Process line items and snapshot details
@@ -52,20 +72,39 @@ def process_checkout(
             product_id = item_in["product_id"]
             qty = int(item_in.get("quantity") or 1)
 
-            # Find matching product from catalog if it exists
-            product = None
-            try:
-                product = Product.objects.filter(id=product_id).first()
-            except (ValueError, TypeError):
-                # Product id may be slug or mock id
-                product = Product.objects.filter(slug=product_id).first()
+            normalized_product_id = str(product_id)
+            product = (
+                products_by_id.get(int(normalized_product_id))
+                if normalized_product_id.isdecimal()
+                else products_by_slug.get(normalized_product_id)
+            )
 
             # Determine price and snapshot attributes
             if product:
                 name_snapshot = product.name
-                primary_img = product.images.filter(is_primary=True).first() or product.images.first()
+                product_images = list(product.images.all())
+                primary_img = next(
+                    (image for image in product_images if image.is_primary),
+                    product_images[0] if product_images else None,
+                )
                 catalog_img = primary_img.image_url if primary_img else ""
-                image_snapshot = catalog_img
+                selected_color = str(item_in.get("color") or "").strip().casefold()
+                color_variant = next(
+                    (
+                        color for color in product.colors.all()
+                        if color.name.strip().casefold() == selected_color
+                    ),
+                    None,
+                )
+                variant_image = ""
+                if color_variant:
+                    if (
+                        color_variant.image_id
+                        and color_variant.image.product_id == product.id
+                    ):
+                        variant_image = color_variant.image.image_url
+                    variant_image = variant_image or color_variant.image_url
+                image_snapshot = variant_image or catalog_img
                 unit_price = product.price
 
                 # Check if variant price override was passed or exists
@@ -77,6 +116,7 @@ def process_checkout(
                 if product.stock_quantity > 0:
                     new_stock = max(0, product.stock_quantity - qty)
                     Product.objects.filter(id=product.id).update(stock_quantity=new_stock)
+                    product.stock_quantity = new_stock
             else:
                 # Fallback for demo / custom item
                 name_snapshot = item_in.get("product_name") or f"Product #{product_id}"

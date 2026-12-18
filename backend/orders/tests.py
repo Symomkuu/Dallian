@@ -19,7 +19,7 @@ from rest_framework.test import APIClient, APIRequestFactory
 from rest_framework.throttling import SimpleRateThrottle
 from unittest.mock import patch
 
-from catalog.models import Category, Product, ProductImage
+from catalog.models import Category, Product, ProductColor, ProductImage
 from catalog.services import assign_slug
 from orders.emails import (
     create_order_tracking_token,
@@ -301,6 +301,53 @@ class CheckoutTests(TestCase):
             notification.alternatives[0].content,
         )
         self.assertNotIn("images.example.com", notification.alternatives[0].content)
+
+    def test_selected_color_images_are_snapshotted_for_order_and_emails(self):
+        red_image = ProductImage.objects.create(
+            product=self.product,
+            image_url="https://res.cloudinary.com/dallian/wine-red.jpg",
+        )
+        ProductColor.objects.create(
+            product=self.product,
+            name="Wine Red",
+            image=red_image,
+        )
+        ProductColor.objects.create(
+            product=self.product,
+            name="Honey Blonde",
+            image_url="https://res.cloudinary.com/dallian/honey-blonde.jpg",
+        )
+        ProductColor.objects.create(
+            product=self.product,
+            name="Natural Black",
+        )
+
+        payload = self._sample_payload()
+        item_template = payload["items"][0]
+        payload["items"] = [
+            {**item_template, "color": color, "quantity": 1}
+            for color in ("Wine Red", "Honey Blonde", "Natural Black")
+        ]
+        response = self._post_checkout(payload)
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        images_by_color = {
+            item["selected_color"]: item["product_image"]
+            for item in response.data["items"]
+        }
+        self.assertEqual(
+            images_by_color,
+            {
+                "Wine Red": "https://res.cloudinary.com/dallian/wine-red.jpg",
+                "Honey Blonde": "https://res.cloudinary.com/dallian/honey-blonde.jpg",
+                "Natural Black": "https://res.cloudinary.com/dallian/catalog-wig.jpg",
+            },
+        )
+        for email in mail.outbox:
+            html_body = email.alternatives[0].content
+            for image_url in images_by_color.values():
+                self.assertIn(f'src="{image_url}"', html_body)
+            self.assertNotIn("images.example.com", html_body)
 
     def test_order_email_images_use_prefetched_item_snapshots(self):
         order = Order.objects.create(
