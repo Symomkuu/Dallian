@@ -17,6 +17,10 @@ done
 
 echo "✓ Environment validation passed"
 
+if [ -n "${POSTGRES_DB:-}" ]; then
+    python manage.py createcachetable
+fi
+
 if [ "$#" -gt 0 ]; then
     exec "$@"
 fi

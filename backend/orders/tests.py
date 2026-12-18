@@ -2,10 +2,12 @@
 
 from decimal import Decimal
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core import mail
 from django.test import TestCase, override_settings
 from rest_framework import status
 from rest_framework.test import APIClient
+from rest_framework.throttling import SimpleRateThrottle
 from unittest.mock import patch
 
 from catalog.models import Category, Product
@@ -28,6 +30,7 @@ User = get_user_model()
 )
 class CheckoutTests(TestCase):
     def setUp(self):
+        cache.clear()
         mail.outbox = []
         self.client = APIClient()
         self.category = Category(name="Human Hair Wigs")
@@ -88,6 +91,52 @@ class CheckoutTests(TestCase):
         # Inventory was decremented from 10 to 8
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock_quantity, 8)
+
+    def test_anonymous_checkout_is_rate_limited_before_order_and_email_creation(self):
+        rates = {"checkout": "2/minute"}
+        with patch.object(SimpleRateThrottle, "THROTTLE_RATES", rates):
+            responses = [
+                self.client.post(
+                    "/api/orders/checkout/",
+                    self._sample_payload(),
+                    format="json",
+                )
+                for _ in range(3)
+            ]
+
+        self.assertEqual(
+            [response.status_code for response in responses],
+            [
+                status.HTTP_201_CREATED,
+                status.HTTP_201_CREATED,
+                status.HTTP_429_TOO_MANY_REQUESTS,
+            ],
+        )
+        self.assertEqual(Order.objects.count(), 2)
+        self.assertEqual(len(mail.outbox), 4)
+
+    def test_authenticated_checkout_is_not_affected_by_anonymous_throttle(self):
+        rates = {"checkout": "2/minute"}
+        with patch.object(SimpleRateThrottle, "THROTTLE_RATES", rates):
+            access_token = str(RefreshToken.for_user(self.user).access_token)
+            self.client.cookies[ACCESS_COOKIE] = access_token
+            csrf_response = self.client.get("/api/auth/csrf/")
+            csrf_token = csrf_response.data["csrfToken"]
+            responses = [
+                self.client.post(
+                    "/api/orders/checkout/",
+                    self._sample_payload(),
+                    format="json",
+                    HTTP_X_CSRFTOKEN=csrf_token,
+                )
+                for _ in range(3)
+            ]
+
+        self.assertEqual(
+            [response.status_code for response in responses],
+            [status.HTTP_201_CREATED] * 3,
+        )
+        self.assertEqual(Order.objects.count(), 3)
 
     def test_guest_checkout_sends_branded_order_confirmation(self):
         response = self.client.post(

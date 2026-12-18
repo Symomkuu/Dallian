@@ -6,6 +6,7 @@ from django.http import HttpResponse
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
 from catalog.models import Product
@@ -44,11 +45,18 @@ class OptionalCookieJWTAuthentication(CookieJWTAuthentication):
             return None
 
 
+class AnonymousCheckoutRateThrottle(AnonRateThrottle):
+    """Limit anonymous order creation without throttling authenticated customers."""
+
+    scope = "checkout"
+
+
 class CheckoutView(APIView):
     """Public checkout endpoint: creates an order for guests or authenticated customers."""
 
     authentication_classes = [OptionalCookieJWTAuthentication]
     permission_classes = [AllowAny]
+    throttle_classes = [AnonymousCheckoutRateThrottle]
 
     def post(self, request):
         serializer = CheckoutInputSerializer(data=request.data)

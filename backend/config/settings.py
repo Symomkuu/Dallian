@@ -130,6 +130,14 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+if not DEBUG and os.getenv("POSTGRES_DB"):
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "django_cache",
+        }
+    }
+
 
 # --- Django REST framework ---
 REST_FRAMEWORK = {
@@ -142,12 +150,16 @@ REST_FRAMEWORK = {
     ),
     # Only named scopes are throttled (see the views that set throttle_scope)
     "DEFAULT_THROTTLE_RATES": {
+        "checkout": os.getenv("CHECKOUT_ANON_THROTTLE_RATE", "5/hour"),
         "login": os.getenv("LOGIN_THROTTLE_RATE", "10/minute"),
         "otp": os.getenv("OTP_THROTTLE_RATE", "5/minute"),
         "google": os.getenv("GOOGLE_THROTTLE_RATE", "10/minute"),
         "blog_view": os.getenv("BLOG_VIEW_THROTTLE_RATE", "30/hour"),
         "blog_search": os.getenv("BLOG_SEARCH_THROTTLE_RATE", "60/minute"),
     },
+    # Production requests pass through one trusted Caddy proxy, which supplies
+    # the client address in X-Forwarded-For for per-client throttling.
+    "NUM_PROXIES": int(os.getenv("REST_FRAMEWORK_NUM_PROXIES", "1")),
 }
 
 SIMPLE_JWT = {
