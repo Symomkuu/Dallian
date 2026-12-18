@@ -296,8 +296,11 @@ class ProductColorAdminSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             "product": {"required": False},
             "image": {"required": False, "allow_null": True},
-            "image_url": {"required": False, "allow_blank": True},
+            "image_url": {"required": False, "allow_blank": True, "allow_null": True},
         }
+
+    def validate_image_url(self, value):
+        return value or ""
 
 
 class ProductSizeAdminSerializer(serializers.ModelSerializer):

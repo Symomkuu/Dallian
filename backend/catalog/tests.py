@@ -455,3 +455,39 @@ class ProductImageServiceTests(TestCase):
         add_product_image(self.product, image_url="https://res.cloudinary.com/x/a.jpg")
         self.product.delete()
         self.assertEqual(ProductImage.objects.count(), 0)
+
+
+class ProductColorSerializerTests(TestCase):
+    """ProductAdminSerializer color variant image linking."""
+
+    def test_color_variant_accepts_blank_or_null_image_url_and_linked_image(self):
+        category = make_category()
+        serializer = ProductAdminSerializer(
+            data={
+                "name": "Silky Straight Wig",
+                "product_type": ProductType.WIG,
+                "category": category.pk,
+                "price": "18000.00",
+                "stock_quantity": 5,
+                "colors": [
+                    {
+                        "name": "Natural Black",
+                        "hex_code": "#0B0B0B",
+                        "image_url": None,
+                        "stock_quantity": 3,
+                    },
+                    {
+                        "name": "Honey Blonde",
+                        "hex_code": "#D99B26",
+                        "image_url": "https://res.cloudinary.com/x/honey.jpg",
+                        "stock_quantity": 2,
+                    },
+                ],
+            }
+        )
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        product = serializer.save()
+        colors = list(product.colors.order_by("id"))
+        self.assertEqual(len(colors), 2)
+        self.assertEqual(colors[0].image_url, "")
+        self.assertEqual(colors[1].image_url, "https://res.cloudinary.com/x/honey.jpg")

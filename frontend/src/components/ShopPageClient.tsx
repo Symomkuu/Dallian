@@ -173,6 +173,9 @@ function ShopHero({ productType }: { productType: ProductType }) {
             src={src}
             alt={productType === 'clothing' ? 'Clothing collection' : ''}
             fill
+            sizes="100vw"
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchPriority={index === 0 ? 'high' : 'auto'}
             className={`object-cover object-[70%_20%] transition-opacity duration-700 ease-in-out ${
               index === activeImage ? 'opacity-100' : 'opacity-0'
             }`}
