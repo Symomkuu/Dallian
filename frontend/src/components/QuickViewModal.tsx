@@ -8,6 +8,7 @@ import { XIcon } from 'lucide-react';
 import type { Product } from '../types';
 import { useStore } from '../contexts/StoreContext';
 import { formatKsh } from '../utils/format';
+import { getVariantPriceOverride } from '../utils/productPricing';
 
 interface QuickViewModalProps {
   product: Product | null;
@@ -41,14 +42,10 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
 
   const soldOut = product.availability === 'out-of-stock';
 
-  const selectedSizeObj = product.sizes?.find((s) => s.name === size);
   const selectedColorObj = product.colors?.find((c) => c.name === color);
   const activePrice =
-    selectedSizeObj?.price != null
-      ? selectedSizeObj.price
-      : selectedColorObj?.price != null
-        ? selectedColorObj.price
-        : product.price;
+    getVariantPriceOverride(product, { size: size ?? undefined, color: color ?? undefined }) ??
+    product.price;
 
   const modalImage =
     selectedColorObj?.image || product.images?.[0] || '/ee976c31-e0c9-4d59-a85f-bc2c81c58448.jpg';

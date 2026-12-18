@@ -59,8 +59,9 @@ def process_checkout(
             "images",
             Prefetch(
                 "colors",
-                queryset=ProductColor.objects.filter(is_active=True).select_related("image"),
+                queryset=ProductColor.objects.select_related("image"),
             ),
+            "sizes",
         )
         products_by_id = {product.id: product for product in products}
         products_by_slug = {product.slug: product for product in products}
@@ -96,6 +97,14 @@ def process_checkout(
                     ),
                     None,
                 )
+                selected_size = str(item_in.get("size") or "").strip().casefold()
+                size_variant = next(
+                    (
+                        size for size in product.sizes.all()
+                        if size.name.strip().casefold() == selected_size
+                    ),
+                    None,
+                )
                 variant_image = ""
                 if color_variant:
                     if (
@@ -105,12 +114,12 @@ def process_checkout(
                         variant_image = color_variant.image.image_url
                     variant_image = variant_image or color_variant.image_url
                 image_snapshot = variant_image or catalog_img
-                unit_price = product.price
-
-                # Check if variant price override was passed or exists
-                passed_price = item_in.get("price")
-                if passed_price is not None:
-                    unit_price = Decimal(str(passed_price))
+                if size_variant and size_variant.price is not None:
+                    unit_price = size_variant.price
+                elif color_variant and color_variant.price is not None:
+                    unit_price = color_variant.price
+                else:
+                    unit_price = product.price
 
                 # Decrement stock if product stock is tracked
                 if product.stock_quantity > 0:

@@ -19,7 +19,7 @@ from rest_framework.test import APIClient, APIRequestFactory
 from rest_framework.throttling import SimpleRateThrottle
 from unittest.mock import patch
 
-from catalog.models import Category, Product, ProductColor, ProductImage
+from catalog.models import Category, Product, ProductColor, ProductImage, ProductSize
 from catalog.services import assign_slug
 from orders.emails import (
     create_order_tracking_token,
@@ -348,6 +348,50 @@ class CheckoutTests(TestCase):
             for image_url in images_by_color.values():
                 self.assertIn(f'src="{image_url}"', html_body)
             self.assertNotIn("images.example.com", html_body)
+
+    def test_checkout_uses_selected_variant_price_over_submitted_base_price(self):
+        ProductColor.objects.create(
+            product=self.product,
+            name="Wine Red",
+            price=Decimal("31000.00"),
+        )
+        ProductColor.objects.create(
+            product=self.product,
+            name="Natural Black",
+            price=Decimal("30000.00"),
+        )
+        ProductSize.objects.create(
+            product=self.product,
+            name="Medium",
+            price=Decimal("35000.00"),
+        )
+
+        payload = self._sample_payload()
+        item_template = payload["items"][0]
+        payload["items"] = [
+            {
+                **item_template,
+                "color": "Wine Red",
+                "size": "",
+                "price": "25000.00",
+                "quantity": 1,
+            },
+            {
+                **item_template,
+                "color": "Natural Black",
+                "size": "Medium",
+                "price": "25000.00",
+                "quantity": 1,
+            },
+        ]
+        response = self._post_checkout(payload)
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(
+            [item["unit_price"] for item in response.data["items"]],
+            ["31000.00", "35000.00"],
+        )
+        self.assertEqual(Order.objects.get().total_amount, Decimal("66300.00"))
 
     def test_order_email_images_use_prefetched_item_snapshots(self):
         order = Order.objects.create(
