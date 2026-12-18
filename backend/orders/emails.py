@@ -1,7 +1,6 @@
 """Customer-facing order email notifications."""
 
 import logging
-import smtplib
 from decimal import Decimal
 from urllib.parse import urlencode
 
@@ -83,7 +82,7 @@ def send_order_confirmation_email(order: Order) -> bool:
 
     try:
         sent_count = email.send(fail_silently=False)
-    except (OSError, smtplib.SMTPException):
+    except OSError:
         logger.exception(
             "Could not send order confirmation for %s to %s.",
             order.order_number,
@@ -158,7 +157,7 @@ def send_new_order_notification_email(order: Order) -> bool:
 
     try:
         sent_count = email.send(fail_silently=False)
-    except (OSError, smtplib.SMTPException):
+    except OSError:
         logger.exception(
             "Could not send new order notification for %s to dallianltd@gmail.com.",
             order.order_number,
