@@ -227,7 +227,7 @@ export default function TermsPage() {
                 </Link>
                 <a href={`tel:${brand.phone.replace(/\s/g, '')}`} className="flex items-center gap-2 hover:text-[#C89D34]">
                   <Phone className="h-4 w-4 shrink-0 text-[#C89D34]" />
-                  <span>0792 11 42 92</span>
+                  <span>0722 56 82 40</span>
                 </a>
                 <a href={`mailto:${brand.email}`} className="flex items-center gap-2 hover:text-[#C89D34]">
                   <Mail className="h-4 w-4 shrink-0 text-[#C89D34]" />

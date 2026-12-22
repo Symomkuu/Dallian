@@ -226,7 +226,7 @@ export const policyPages: Record<
     },
     {
       heading: 'Delivery Questions',
-      body: 'For anything specific to your location, contact us on 0792 11 42 92 or dallianltd@gmail.com and our team will confirm the details.'
+      body: 'For anything specific to your location, contact us on 0722 56 82 40 or dallianltd@gmail.com and our team will confirm the details.'
     }]
 
   },
@@ -295,7 +295,7 @@ export const policyPages: Record<
     },
     {
       heading: 'Contact',
-      body: 'For any question about these terms, contact Dallian Luxe at Mountain Mall, Thika Road, Nairobi, on 0792 11 42 92 or at dallianltd@gmail.com.'
+      body: 'For any question about these terms, contact Dallian Luxe at Mountain Mall, Thika Road, Nairobi, on 0722 56 82 40 or at dallianltd@gmail.com.'
     }]
 
   }

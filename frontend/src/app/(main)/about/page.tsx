@@ -57,7 +57,7 @@ export default function AboutPage() {
       image: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
       logo: 'https://dallian.online/logo.png',
       url: 'https://dallian.online',
-      telephone: '+254792114292',
+      telephone: '+254722568240',
       email: 'dallianltd@gmail.com',
       priceRange: 'KES 5,000 - 65,000',
       address: {

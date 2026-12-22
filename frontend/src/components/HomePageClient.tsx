@@ -414,7 +414,7 @@ export function HomePageClient() {
                 rel="noreferrer"
                 className="inline-flex items-center justify-center border border-[#C89D34]/80 bg-black/40 px-6 py-3 text-[11px] font-bold tracking-[0.2em] uppercase text-white backdrop-blur-sm transition-colors duration-200 hover:bg-[#C89D34] hover:text-black sm:px-7 sm:py-3.5"
               >
-                WHATSAPP 0792 11 42 92
+                WHATSAPP 0722 56 82 40
               </a>
             </div>
           </motion.div>

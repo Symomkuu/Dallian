@@ -104,7 +104,7 @@ const servicesPageSchema = {
             '@type': 'HairSalon',
             name: 'Dallian Luxe',
             url: 'https://dallian.online',
-            telephone: '+254792114292',
+            telephone: '+254722568240',
             address: {
               '@type': 'PostalAddress',
               streetAddress: 'Mountain Mall, Thika Road',
