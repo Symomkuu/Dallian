@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useNavigate, Link } from '@/components/RouterCompat';
 import { HeartIcon, MinusIcon, PlusIcon, SparklesIcon } from 'lucide-react';
 import type { Product } from '@/types';
@@ -129,6 +130,11 @@ interface ProductDetailClientProps {
 }
 
 export function ProductDetailClient({ slug, initialProduct }: ProductDetailClientProps) {
+  const searchParams = useSearchParams();
+  const requestedColor = searchParams.get('color');
+  const initialColor = initialProduct?.colors?.find(
+    (option) => option.name === requestedColor
+  );
   const [product, setProduct] = useState<Product | undefined>(initialProduct || undefined);
   const [loading, setLoading] = useState(!initialProduct);
   const navigate = useNavigate();
@@ -138,14 +144,22 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
   const [length, setLength] = useState<number>(
     initialProduct?.lengths?.[Math.floor(((initialProduct.lengths?.length || 1) - 1) / 2)] ?? 0
   );
-  const [color, setColor] = useState<string>(initialProduct?.colors?.[0]?.name ?? '');
+  const [color, setColor] = useState<string>(
+    initialColor?.name ?? initialProduct?.colors?.[0]?.name ?? ''
+  );
+  const [hasSelectedColor, setHasSelectedColor] = useState(Boolean(initialColor));
+  const hasUserSelectedColor = useRef(false);
   const [capType, setCapType] = useState<string>(initialProduct?.capTypes?.[0] ?? '');
   const [quantity, setQuantity] = useState(1);
 
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
-  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [quickView, setQuickView] = useState<{
+    product: Product;
+    color?: string;
+  } | null>(null);
 
   useEffect(() => {
+    hasUserSelectedColor.current = false;
     if (!slug) return;
     let isMounted = true;
     fetchStoreProductDetail(slug)
@@ -155,7 +169,13 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
         setProduct(p);
         setSize((prev) => prev || p.sizes?.[0]?.name || '');
         setLength((prev) => prev || p.lengths?.[Math.floor(((p.lengths?.length || 1) - 1) / 2)] || 0);
-        setColor((prev) => prev || p.colors?.[0]?.name || '');
+        if (!hasUserSelectedColor.current) {
+          const selectedColor = p.colors.find(
+            (option) => option.name === requestedColor
+          );
+          setColor(selectedColor?.name ?? p.colors[0]?.name ?? '');
+          setHasSelectedColor(Boolean(selectedColor));
+        }
         setCapType((prev) => prev || p.capTypes?.[0] || '');
       })
       .catch(() => {
@@ -168,7 +188,7 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
     return () => {
       isMounted = false;
     };
-  }, [slug]);
+  }, [slug, requestedColor]);
 
   useEffect(() => {
     if (product) {
@@ -318,7 +338,7 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
           <ProductGallery
             images={product.images}
             name={product.name}
-            activeImage={selectedColorObj?.image}
+            activeImage={hasSelectedColor ? selectedColorObj?.image : undefined}
           />
         </div>
 
@@ -379,7 +399,11 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
                   <button
                     key={option.name}
                     type="button"
-                    onClick={() => setColor(option.name)}
+                    onClick={() => {
+                      hasUserSelectedColor.current = true;
+                      setColor(option.name);
+                      setHasSelectedColor(true);
+                    }}
                     aria-pressed={color === option.name}
                     aria-label={option.name}
                     title={option.name}
@@ -627,7 +651,9 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
                 <ProductCard
                   key={item.id}
                   product={item}
-                  onQuickView={setQuickViewProduct}
+                  onQuickView={(selectedProduct, selectedColor) =>
+                    setQuickView({ product: selectedProduct, color: selectedColor })
+                  }
                 />
               ))}
             </div>
@@ -638,8 +664,9 @@ export function ProductDetailClient({ slug, initialProduct }: ProductDetailClien
       </section>
 
       <QuickViewModal
-        product={quickViewProduct}
-        onClose={() => setQuickViewProduct(null)}
+        product={quickView?.product ?? null}
+        initialColor={quickView?.color}
+        onClose={() => setQuickView(null)}
       />
 
       <WriteReviewModal

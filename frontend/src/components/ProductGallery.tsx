@@ -11,17 +11,39 @@ interface ProductGalleryProps {
 }
 
 export function ProductGallery({ images, name, activeImage }: ProductGalleryProps) {
-  const [active, setActive] = useState(0);
+  const cleanImageUrl = (url: string) => url.split('?')[0].replace(/^https?:\/\/[^/]+/, '');
+  const galleryImages =
+    activeImage &&
+    !images.some(
+      (image) =>
+        image === activeImage || cleanImageUrl(image) === cleanImageUrl(activeImage)
+    )
+      ? [activeImage, ...images]
+      : images;
+  const initialActiveImage = activeImage
+    ? galleryImages.findIndex(
+      (image) =>
+        image === activeImage ||
+        cleanImageUrl(image) === cleanImageUrl(activeImage)
+    )
+    : 0;
+  const [active, setActive] = useState(
+    initialActiveImage === -1 ? 0 : initialActiveImage
+  );
   const [prevActiveImage, setPrevActiveImage] = useState(activeImage);
+
   if (prevActiveImage !== activeImage) {
     setPrevActiveImage(activeImage);
     if (activeImage) {
-      const clean = (u: string) => u.split('?')[0].replace(/^https?:\/\/[^/]+/, '');
-      const target = clean(activeImage);
-      const idx = images.findIndex((img) => img === activeImage || clean(img) === target);
+      const target = cleanImageUrl(activeImage);
+      const idx = galleryImages.findIndex(
+        (img) => img === activeImage || cleanImageUrl(img) === target
+      );
       if (idx !== -1) {
         setActive(idx);
       }
+    } else {
+      setActive(0);
     }
   }
   const [zoom, setZoom] = useState(false);
@@ -46,10 +68,10 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
         setFullscreen(false);
       } else if (event.key === 'ArrowRight') {
         event.preventDefault();
-        setActive((i) => (i + 1) % images.length);
+        setActive((i) => (i + 1) % galleryImages.length);
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        setActive((i) => (i - 1 + images.length) % images.length);
+        setActive((i) => (i - 1 + galleryImages.length) % galleryImages.length);
       } else if (event.key === 'Tab') {
         const dialog = dialogRef.current;
         if (!dialog) return;
@@ -73,16 +95,17 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
     };
     if (fullscreen) window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [fullscreen, images.length]);
+  }, [fullscreen, galleryImages.length]);
 
-  const currentDisplayImage = images[active] || activeImage || '/ee976c31-e0c9-4d59-a85f-bc2c81c58448.jpg';
+  const currentDisplayImage =
+    galleryImages[active] || '/ee976c31-e0c9-4d59-a85f-bc2c81c58448.jpg';
 
   return (
     <div key={name}>
       <div className="relative overflow-hidden rounded-2xl bg-cream-deep">
         <Image
           src={currentDisplayImage}
-          alt={`${name} — view ${active + 1} of ${images.length}`}
+          alt={`${name} — view ${active + 1} of ${galleryImages.length}`}
           width={600}
           height={750}
           priority
@@ -111,9 +134,9 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
       </div>
 
       {/* Thumbnail Strip: Only render when there are 2 or more images */}
-      {images.length > 1 && (
+      {galleryImages.length > 1 && (
         <div className="mt-2.5 flex flex-wrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-          {images.map((image, index) => (
+          {galleryImages.map((image, index) => (
             <button
               key={image}
               type="button"
@@ -162,7 +185,7 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
             </button>
             <button
               type="button"
-              onClick={() => setActive((i) => (i - 1 + images.length) % images.length)}
+              onClick={() => setActive((i) => (i - 1 + galleryImages.length) % galleryImages.length)}
               aria-label="Previous image"
               className="absolute left-4 p-3 text-cream/70 hover:text-gold"
             >
@@ -178,7 +201,7 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
             />
             <button
               type="button"
-              onClick={() => setActive((i) => (i + 1) % images.length)}
+              onClick={() => setActive((i) => (i + 1) % galleryImages.length)}
               aria-label="Next image"
               className="absolute right-4 p-3 text-cream/70 hover:text-gold"
             >

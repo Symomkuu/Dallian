@@ -13,7 +13,10 @@ interface ProductGridProps {
 }
 
 export function ProductGrid({ products, columns = 4, loading }: ProductGridProps) {
-  const [quickView, setQuickView] = useState<Product | null>(null);
+  const [quickView, setQuickView] = useState<{
+    product: Product;
+    color?: string;
+  } | null>(null);
 
   if (loading) {
     return (
@@ -47,10 +50,20 @@ export function ProductGrid({ products, columns = 4, loading }: ProductGridProps
         )}>
         
         {products.map((product) =>
-        <ProductCard key={product.id} product={product} onQuickView={setQuickView} />
+        <ProductCard
+          key={product.id}
+          product={product}
+          onQuickView={(selectedProduct, color) =>
+            setQuickView({ product: selectedProduct, color })
+          }
+        />
         )}
       </div>
-      <QuickViewModal product={quickView} onClose={() => setQuickView(null)} />
+      <QuickViewModal
+        product={quickView?.product ?? null}
+        initialColor={quickView?.color}
+        onClose={() => setQuickView(null)}
+      />
     </>);
 
 }
