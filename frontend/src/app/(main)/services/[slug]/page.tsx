@@ -101,7 +101,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
           '@type': 'HairSalon',
           name: 'Dallian Luxe',
           url: 'https://dallian.online',
-          telephone: '+254792114292',
+          telephone: '+254722568240',
           email: 'dallianltd@gmail.com',
           address: {
             '@type': 'PostalAddress',
@@ -250,7 +250,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
 
                 <a
                   href={`tel:${brand.phone.replace(/\s+/g, '')}`}
-                  aria-label="Call Studio at 0792 11 42 92"
+                  aria-label="Call Studio at 0722 56 82 40"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-ink/15 bg-white px-5 py-3.5 text-xs font-bold tracking-wider text-ink uppercase transition hover:border-[#8B3A2A] hover:text-[#8B3A2A]"
                 >
                   <Phone width={15} height={15} />

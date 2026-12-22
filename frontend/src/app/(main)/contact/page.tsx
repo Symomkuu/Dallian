@@ -6,7 +6,7 @@ import { brand } from '@/data/brand';
 export const metadata: Metadata = {
   title: 'Contact Us | Dallian Luxe Nairobi - Mountain Mall Studio & Concierge',
   description:
-    'Get in touch with Dallian Luxe in Nairobi. Visit our salon at Mountain Mall, Thika Road, call 0792 11 42 92, chat on WhatsApp, or send an inquiry for custom wigs.',
+    'Get in touch with Dallian Luxe in Nairobi. Visit our salon at Mountain Mall, Thika Road, call 0722 56 82 40, chat on WhatsApp, or send an inquiry for custom wigs.',
   keywords: [
     'contact dallian luxe',
     'wig shop mountain mall thika road',
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Contact Us | Dallian Luxe Nairobi - Mountain Mall Studio & Concierge',
     description:
-      'Visit our salon at Mountain Mall, Thika Road, Nairobi, call 0792 11 42 92, chat on WhatsApp, or send an inquiry for custom wigs.',
+      'Visit our salon at Mountain Mall, Thika Road, Nairobi, call 0722 56 82 40, chat on WhatsApp, or send an inquiry for custom wigs.',
     url: 'https://dallian.online/contact',
     siteName: brand.name,
     images: [
@@ -56,7 +56,7 @@ export default function ContactPage() {
       image: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
       logo: 'https://dallian.online/logo.png',
       url: 'https://dallian.online',
-      telephone: '+254792114292',
+      telephone: '+254722568240',
       email: 'dallianltd@gmail.com',
       priceRange: 'KES 5,000 - 65,000',
       hasMap: 'https://maps.google.com/?q=Mountain+Mall,+Thika+Road,+Nairobi',

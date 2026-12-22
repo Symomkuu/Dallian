@@ -324,7 +324,7 @@ export default function WigCarePage() {
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <a
-                href="https://wa.me/254792114292?text=Hello%20Dallian%20Luxe%20Hair,%20I%20would%20like%20to%20book%20a%20wig%20revamp%20and%20laundry%20service."
+                href="https://wa.me/254722568240?text=Hello%20Dallian%20Luxe%20Hair,%20I%20would%20like%20to%20book%20a%20wig%20revamp%20and%20laundry%20service."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
@@ -337,7 +337,7 @@ export default function WigCarePage() {
                 className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:border-[#C89D34] hover:text-[#C89D34]"
               >
                 <Phone className="h-4 w-4" />
-                Call 0792 11 42 92
+                Call 0722 56 82 40
               </a>
             </div>
           </div>

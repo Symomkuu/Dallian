@@ -168,7 +168,7 @@ export function Footer() {
               className="flex items-center gap-3 transition-colors hover:text-white"
             >
               <Phone className="h-4 w-4 shrink-0 text-[#C89D34]" />
-              <span>0792 11 42 92</span>
+              <span>0722 56 82 40</span>
             </a>
 
             {/* Email */}

@@ -11,7 +11,7 @@ import { getVariantPriceOverride } from '../utils/productPricing';
 
 interface ProductCardProps {
   product: Product;
-  onQuickView?: (product: Product) => void;
+  onQuickView?: (product: Product, color?: string) => void;
   layout?: 'grid' | 'compact';
 }
 
@@ -21,9 +21,18 @@ export function ProductCard({ product, onQuickView, layout = 'grid' }: ProductCa
   const saved = isWishlisted(product.id);
   const soldOut = product.availability === 'out-of-stock';
   const [selectedColor, setSelectedColor] = useState<string>(product.colors?.[0]?.name ?? '');
+  const [hasSelectedColor, setHasSelectedColor] = useState(false);
 
   const activeColorObj = product.colors?.find((c) => c.name === selectedColor) || product.colors?.[0];
-  const displayedImage = activeColorObj?.image || product.images?.[0] || '/ee976c31-e0c9-4d59-a85f-bc2c81c58448.jpg';
+  const displayedImage =
+    (hasSelectedColor ? activeColorObj?.image : undefined) ||
+    product.images?.[0] ||
+    '/ee976c31-e0c9-4d59-a85f-bc2c81c58448.jpg';
+  const productHref = `/product/${product.slug}${
+    hasSelectedColor && selectedColor
+      ? `?color=${encodeURIComponent(selectedColor)}`
+      : ''
+  }`;
   const productTypeLabel = product.productType === 'clothing' ? 'outfit' : 'wig';
   const defaultSize = product.sizes?.[0];
   const defaultLength = product.lengths?.[0];
@@ -53,7 +62,7 @@ export function ProductCard({ product, onQuickView, layout = 'grid' }: ProductCa
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white p-2.5 transition-all duration-300 hover:shadow-md sm:p-4">
       {/* Image Container */}
       <div className="relative overflow-hidden rounded-xl bg-stone-100">
-        <Link to={`/product/${product.slug}`} aria-label={product.name} className="block">
+        <Link to={productHref} aria-label={product.name} className="block">
           <Image
             src={displayedImage}
             alt={`${product.name} ${productTypeLabel}`}
@@ -103,7 +112,9 @@ export function ProductCard({ product, onQuickView, layout = 'grid' }: ProductCa
           <div className="absolute inset-x-0 bottom-0 translate-y-full transition-transform duration-300 ease-out group-hover:translate-y-0">
             <button
               type="button"
-              onClick={() => onQuickView(product)}
+              onClick={() =>
+                onQuickView(product, hasSelectedColor ? selectedColor : undefined)
+              }
               className="flex w-full items-center justify-center gap-2 bg-[#4A2820] py-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-[#381e18]"
             >
               <EyeIcon width={15} height={15} />
@@ -122,7 +133,7 @@ export function ProductCard({ product, onQuickView, layout = 'grid' }: ProductCa
         )}
 
         <h3 className="mt-1 font-serif text-sm sm:text-lg font-medium leading-snug text-stone-900 line-clamp-2">
-          <Link to={`/product/${product.slug}`} className="transition-colors duration-150 hover:underline">
+          <Link to={productHref} className="transition-colors duration-150 hover:underline">
             {product.name}
           </Link>
         </h3>
@@ -151,9 +162,11 @@ export function ProductCard({ product, onQuickView, layout = 'grid' }: ProductCa
                     e.preventDefault();
                     e.stopPropagation();
                     setSelectedColor(color.name);
+                    setHasSelectedColor(true);
                   }}
                   onMouseEnter={() => {
                     setSelectedColor(color.name);
+                    setHasSelectedColor(true);
                   }}
                   className={cx(
                     'h-4 w-4 rounded-full border transition-all duration-150',

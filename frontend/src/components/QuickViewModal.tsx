@@ -12,21 +12,30 @@ import { getVariantPriceOverride } from '../utils/productPricing';
 
 interface QuickViewModalProps {
   product: Product | null;
+  initialColor?: string;
   onClose: () => void;
 }
 
-export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
+export function QuickViewModal({ product, initialColor, onClose }: QuickViewModalProps) {
   const { addToCart } = useStore();
-  const [prevProduct, setPrevProduct] = useState(product);
+  const selectedInitialColor = product?.colors?.find(
+    (option) => option.name === initialColor
+  )?.name;
+  const selectionKey = `${product?.id ?? ''}:${selectedInitialColor ?? ''}`;
+  const [prevSelectionKey, setPrevSelectionKey] = useState(selectionKey);
   const [size, setSize] = useState<string | null>(() => product?.sizes?.[0]?.name ?? null);
   const [length, setLength] = useState<number | null>(() => product?.lengths?.[0] ?? null);
-  const [color, setColor] = useState<string | null>(() => product?.colors?.[0]?.name ?? null);
+  const [color, setColor] = useState<string | null>(
+    () => selectedInitialColor ?? product?.colors?.[0]?.name ?? null
+  );
+  const [hasSelectedColor, setHasSelectedColor] = useState(Boolean(selectedInitialColor));
 
-  if (prevProduct?.id !== product?.id) {
-    setPrevProduct(product);
+  if (prevSelectionKey !== selectionKey) {
+    setPrevSelectionKey(selectionKey);
     setSize(product?.sizes?.[0]?.name ?? null);
     setLength(product?.lengths?.[0] ?? null);
-    setColor(product?.colors?.[0]?.name ?? null);
+    setColor(selectedInitialColor ?? product?.colors?.[0]?.name ?? null);
+    setHasSelectedColor(Boolean(selectedInitialColor));
   }
 
   // Handle ESC key press
@@ -48,7 +57,14 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
     product.price;
 
   const modalImage =
-    selectedColorObj?.image || product.images?.[0] || '/ee976c31-e0c9-4d59-a85f-bc2c81c58448.jpg';
+    (hasSelectedColor ? selectedColorObj?.image : undefined) ||
+    product.images?.[0] ||
+    '/ee976c31-e0c9-4d59-a85f-bc2c81c58448.jpg';
+  const productHref = `/product/${product.slug}${
+    hasSelectedColor && color
+      ? `?color=${encodeURIComponent(color)}`
+      : ''
+  }`;
 
   return (
     <div className="fixed inset-0 z-[65] flex items-center justify-center p-4">
@@ -157,7 +173,10 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                       <button
                         key={option.name}
                         type="button"
-                        onClick={() => setColor(option.name)}
+                        onClick={() => {
+                          setColor(option.name);
+                          setHasSelectedColor(true);
+                        }}
                         aria-label={option.name}
                         aria-pressed={isSelected}
                         className={`h-7 w-7 rounded-full transition-all ${
@@ -197,7 +216,7 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
             </button>
 
             <Link
-              to={`/product/${product.slug}`}
+              to={productHref}
               onClick={onClose}
               className="block text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/70 transition-colors hover:text-ink"
             >
