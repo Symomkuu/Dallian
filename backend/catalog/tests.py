@@ -3,6 +3,7 @@
 Run with:  python manage.py test catalog
 """
 
+from datetime import timedelta
 from unittest import mock
 
 from django.core.exceptions import ValidationError
@@ -343,6 +344,38 @@ class ProductModelTests(TestCase):
         products = response.json()["results"]
         self.assertEqual([item["id"] for item in products], [clothing.pk])
         self.assertEqual(products[0]["product_type"], ProductType.CLOTHING)
+
+    def test_public_product_list_defaults_to_newest_first_for_each_product_type(self):
+        """New wigs and clothing appear first in their storefront listings."""
+        for product_type in ProductType.values:
+            with self.subTest(product_type=product_type):
+                category = make_category(
+                    name=f"{product_type.title()} Category",
+                    product_type=product_type,
+                )
+                older = make_product(
+                    name=f"Older {product_type}",
+                    category=category,
+                    product_type=product_type,
+                )
+                newer = make_product(
+                    name=f"Newer {product_type}",
+                    category=category,
+                    product_type=product_type,
+                )
+                Product.objects.filter(pk=older.pk).update(
+                    created_at=older.created_at - timedelta(days=1)
+                )
+
+                response = self.client.get(
+                    f"/api/store/products/?product_type={product_type}"
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    [item["id"] for item in response.json()["results"]],
+                    [newer.pk, older.pk],
+                )
 
     def test_price_must_be_above_zero(self):
         """A zero or negative price is rejected by the database."""
