@@ -8,7 +8,7 @@ from django.db import transaction
 from django.utils.text import slugify
 
 
-from catalog.models import SLUG_MAX_LENGTH, ProductImage
+from catalog.models import SLUG_MAX_LENGTH, Product, ProductImage
 
 
 def generate_unique_slug(model, name):
@@ -35,6 +35,11 @@ def assign_slug(instance):
         instance.slug = generate_unique_slug(type(instance), instance.name)
 
 
+def _lock_product(product_id):
+    """Row-lock the product so concurrent image changes for it run one at a time."""
+    list(Product.objects.select_for_update().filter(pk=product_id).values_list("pk", flat=True))
+
+
 def add_product_image(product, is_primary=False, **fields):
     """Create an image for `product` and return it.
 
@@ -42,6 +47,7 @@ def add_product_image(product, is_primary=False, **fields):
     first image. Any earlier primary image is demoted in the same transaction.
     """
     with transaction.atomic():
+        _lock_product(product.pk)
         images = ProductImage.objects.filter(product=product)
         make_primary = is_primary or not images.exists()
         if make_primary:
@@ -52,6 +58,7 @@ def add_product_image(product, is_primary=False, **fields):
 def set_primary_image(image):
     """Make `image` its product's primary image and demote the current one."""
     with transaction.atomic():
+        _lock_product(image.product_id)
         ProductImage.objects.filter(
             product_id=image.product_id, is_primary=True
         ).exclude(pk=image.pk).update(is_primary=False)
@@ -62,6 +69,7 @@ def set_primary_image(image):
 def delete_product_image(image):
     """Delete `image`. If it was the primary, the next image by sort order takes over."""
     with transaction.atomic():
+        _lock_product(image.product_id)
         product_id, was_primary = image.product_id, image.is_primary
         image.delete()
         if was_primary:
