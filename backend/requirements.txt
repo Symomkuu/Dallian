@@ -28,6 +28,7 @@ pylint-django==2.8.0
 pylint-plugin-utils==0.9.0
 python-dotenv==1.2.3
 requests==2.34.2
+sentry-sdk==3.1.0
 sqlparse==0.6.0
 tomlkit==0.15.1
 tzdata==2026.4
