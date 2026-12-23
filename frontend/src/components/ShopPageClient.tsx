@@ -285,7 +285,7 @@ export function ShopPageClient({
     }
   }, [categoryParam, styleParam]);
 
-  const [sort, setSort] = useState(searchParams.get('sort') ?? 'featured');
+  const [sort, setSort] = useState(searchParams.get('sort') ?? 'newest');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [productList, setProductList] = useState<Product[]>(() => initialProducts ?? []);
   const [categories, setCategories] = useState<StoreCategory[]>([]);
