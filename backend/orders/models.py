@@ -11,7 +11,6 @@ from django.utils import timezone
 
 from catalog.models import Product
 
-
 def generate_order_number() -> str:
     """Generate a unique human-friendly order reference like DLH-84291."""
     prefix = "DLH"
