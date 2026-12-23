@@ -4,9 +4,11 @@ import os
 import sys
 from datetime import timedelta
 from pathlib import Path
-from corsheaders.defaults import default_headers
 
+import sentry_sdk
+from corsheaders.defaults import default_headers
 from dotenv import load_dotenv
+from sentry_sdk.integrations.django import DjangoIntegration
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -18,11 +20,26 @@ if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY environment variable is required")
 
 DEBUG = os.getenv("DEBUG", "False").strip().lower() in ("1", "true", "yes")
+TESTING = "test" in sys.argv or "pytest" in sys.argv[0]
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
     if host.strip()
 ]
+
+SENTRY_DSN = os.getenv(
+    "SENTRY_DSN",
+    "https://fc2a8b338363f8a4e9b821224b6e8996@o4512650862526464.ingest.us.sentry.io/4512651170938880",
+).strip()
+
+if not DEBUG and not TESTING and SENTRY_DSN:
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        integrations=[DjangoIntegration()],
+        environment=os.getenv("SENTRY_ENVIRONMENT", "production"),
+        traces_sample_rate=0.0,
+        data_collection={"user_info": False},
+    )
 
 
 # --- Applications ---
@@ -89,7 +106,7 @@ if os.getenv("POSTGRES_DB"):
     }
 
 # Tests always run on a throwaway in-memory database
-if "test" in sys.argv or "pytest" in sys.argv[0]:
+if TESTING:
     DATABASES = {
         "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}
     }
@@ -131,9 +148,7 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-if os.getenv("POSTGRES_DB") and not (
-    "test" in sys.argv or "pytest" in sys.argv[0]
-):
+if os.getenv("POSTGRES_DB") and not TESTING:
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.db.DatabaseCache",
