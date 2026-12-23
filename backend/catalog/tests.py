@@ -3,10 +3,12 @@
 Run with:  python manage.py test catalog
 """
 
+from unittest import mock
+
 from django.core.exceptions import ValidationError
 from django.contrib.admin.sites import AdminSite
 from django.db import IntegrityError, transaction
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, QuerySet
 from django.test import RequestFactory, TestCase
 
 from catalog.admin import CategoryAdmin, ProductAdmin
@@ -449,6 +451,16 @@ class ProductImageServiceTests(TestCase):
                 image_url="https://res.cloudinary.com/x/b.jpg",
                 is_primary=True,
             )
+
+    def test_adding_an_image_locks_the_product_row(self):
+        """Concurrent uploads for one product are serialized by a product row lock."""
+        with mock.patch.object(
+            QuerySet, "select_for_update", autospec=True, side_effect=QuerySet.select_for_update
+        ) as select_for_update:
+            add_product_image(self.product, image_url="https://res.cloudinary.com/x/a.jpg")
+        self.assertTrue(
+            any(call.args[0].model is Product for call in select_for_update.call_args_list)
+        )
 
     def test_deleting_a_product_deletes_its_images(self):
         """Images are removed when their product is deleted."""

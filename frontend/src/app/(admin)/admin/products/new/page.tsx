@@ -670,20 +670,26 @@ function NewProductForm() {
 
       // 3. Register each uploaded image with backend
       const productImageIdByRef = new Map<string, number>();
+      const registerImage = async (uploaded: (typeof uploadedList)[number]) => {
+        const createdImg = await createDashboardProductImage({
+          product: product.id,
+          image_url: uploaded.secureUrl,
+          public_id: uploaded.publicId,
+          width: uploaded.width,
+          height: uploaded.height,
+          format: uploaded.format,
+          sort_order: uploaded.index,
+          is_primary: uploaded.id === effectivePrimaryId,
+        });
+        productImageIdByRef.set(uploaded.id, createdImg.id);
+      };
+      // The backend makes the first registered image primary, so register the chosen one first.
+      const primaryUpload = uploadedList.find((uploaded) => uploaded.id === effectivePrimaryId);
+      if (primaryUpload) {
+        await registerImage(primaryUpload);
+      }
       await Promise.all(
-        uploadedList.map(async (uploaded) => {
-          const createdImg = await createDashboardProductImage({
-            product: product.id,
-            image_url: uploaded.secureUrl,
-            public_id: uploaded.publicId,
-            width: uploaded.width,
-            height: uploaded.height,
-            format: uploaded.format,
-            sort_order: uploaded.index,
-            is_primary: uploaded.id === effectivePrimaryId,
-          });
-          productImageIdByRef.set(uploaded.id, createdImg.id);
-        })
+        uploadedList.filter((uploaded) => uploaded !== primaryUpload).map(registerImage)
       );
 
       // 4. Link ProductColor.image FK to the created ProductImage rows when present
