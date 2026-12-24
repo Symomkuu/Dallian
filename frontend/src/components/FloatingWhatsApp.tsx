@@ -130,7 +130,7 @@ export function FloatingWhatsApp() {
     }
 
     const message = encodeURIComponent(
-      "Hello Dallian Luxe! 👋 I'm interested in your collections. Kindly share prices and delivery options. Thank you"
+      "Hello Dallian Luxe! 👋 I'm interested in your collection. Kindly share prices and delivery options. Thank you"
     );
     const whatsappUrl = `https://wa.me/${brand.phoneIntl}?text=${message}`;
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
