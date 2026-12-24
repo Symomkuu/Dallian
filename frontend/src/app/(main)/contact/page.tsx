@@ -54,7 +54,7 @@ export default function ContactPage() {
       '@type': 'HairSalon',
       name: 'Dallian Luxe',
       image: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
-      logo: 'https://dallian.online/logo.png',
+      logo: 'https://dallian.online/logo1.png',
       url: 'https://dallian.online',
       telephone: '+254722568240',
       email: 'dallianltd@gmail.com',
