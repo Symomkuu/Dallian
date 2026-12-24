@@ -779,12 +779,30 @@ export function fetchStoreProducts(params: FetchProductsParams = {}) {
   return get<PaginatedResponse<StoreProductListItem>>(`/api/store/products/${qs ? `?${qs}` : ''}`);
 }
 
-export function fetchStoreFeaturedProducts(productType: ProductType) {
-  return fetchStoreProducts({
+export async function fetchStoreFeaturedProducts(productType: ProductType) {
+  const firstPage = await fetchStoreProducts({
     featured: true,
     product_type: productType,
-    page_size: 6,
+    page: 1,
+    page_size: 100,
   });
+  const results = [...firstPage.results];
+  let page = 1;
+  let next = firstPage.next;
+
+  while (next) {
+    page += 1;
+    const nextPage = await fetchStoreProducts({
+      featured: true,
+      product_type: productType,
+      page,
+      page_size: 100,
+    });
+    results.push(...nextPage.results);
+    next = nextPage.next;
+  }
+
+  return { ...firstPage, next: null, results };
 }
 
 export function fetchStoreProductDetail(slug: string) {
