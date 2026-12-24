@@ -46,7 +46,6 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
       setActive(0);
     }
   }
-  const [zoom, setZoom] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const expandButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -101,7 +100,7 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
     galleryImages[active] || '/ee976c31-e0c9-4d59-a85f-bc2c81c58448.jpg';
 
   return (
-    <div key={name}>
+    <div key={name} className="mx-auto w-full max-w-[480px]">
       <div className="relative overflow-hidden rounded-2xl bg-cream-deep">
         <Image
           src={currentDisplayImage}
@@ -109,12 +108,7 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
           width={600}
           height={750}
           priority
-          onMouseEnter={() => setZoom(true)}
-          onMouseLeave={() => setZoom(false)}
-          className={cx(
-            'aspect-[4/5] w-full object-cover transition-transform duration-500 ease-[var(--ease-luxe)]',
-            zoom && 'scale-[1.35]'
-          )}
+          className="aspect-[4/5] max-h-[70vh] w-full object-contain"
           unoptimized
         />
         
@@ -128,9 +122,6 @@ export function ProductGallery({ images, name, activeImage }: ProductGalleryProp
           
           <ExpandIcon width={16} height={16} />
         </button>
-        <p className="absolute bottom-4 left-4 bg-ink/70 px-3 py-1.5 text-[10px] tracking-luxe text-cream max-lg:hidden">
-          Hover to zoom
-        </p>
       </div>
 
       {/* Thumbnail Strip: Only render when there are 2 or more images */}

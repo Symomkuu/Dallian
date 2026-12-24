@@ -134,7 +134,7 @@ export function HomePageClient() {
             {featuredWigs.length > 0 || loadingFeatured ? (
               <ProductGrid
                 products={featuredWigs}
-                columns={3}
+                columns={4}
                 loading={loadingFeatured}
               />
             ) : (
@@ -168,7 +168,7 @@ export function HomePageClient() {
             {featuredClothing.length > 0 || loadingFeatured ? (
               <ProductGrid
                 products={featuredClothing}
-                columns={3}
+                columns={4}
                 loading={loadingFeatured}
               />
             ) : (
