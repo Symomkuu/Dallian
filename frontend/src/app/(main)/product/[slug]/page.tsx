@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     ? product.images[0].startsWith('http')
       ? product.images[0]
       : `${siteUrl}${product.images[0]}`
-    : `${siteUrl}/logo.png`;
+    : `${siteUrl}/logo1.png`;
   const canonicalUrl = `${siteUrl}/product/${slug}`;
 
   return {

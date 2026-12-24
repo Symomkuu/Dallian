@@ -114,7 +114,7 @@ export default async function NewsListingPage() {
       url: 'https://dallian.online',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://dallian.online/logo.png',
+        url: 'https://dallian.online/logo1.png',
       },
     },
     blogPost: initialPosts.slice(0, 10).map((post) => ({
