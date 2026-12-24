@@ -104,7 +104,7 @@ export function HomePageClient() {
           >
             <div>
               <p className="text-[10px] font-semibold tracking-[0.25em] uppercase text-[#C89D34] sm:text-[11px]">
-                FEATURED COLLECTIONS
+                A CURATED PREVIEW
               </p>
               <h2
                 id="featured-heading"
@@ -115,53 +115,19 @@ export function HomePageClient() {
             </div>
           </motion.div>
 
-          <section aria-labelledby="featured-wigs-heading" className="mt-6 sm:mt-10">
+          <section aria-labelledby="wardrobe-edit-heading" className="mt-6 sm:mt-10">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <h3
-                id="featured-wigs-heading"
+                id="wardrobe-edit-heading"
                 className="font-serif text-xl text-ink sm:text-2xl"
               >
-                Featured Wigs
-              </h3>
-              <Link
-                href="/shop"
-                className="group inline-flex items-center gap-1.5 border-b border-[#C89D34] pb-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-ink transition-colors hover:text-chestnut"
-              >
-                Shop wigs
-                <ArrowRightIcon width={13} height={13} className="transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
-            {featuredWigs.length > 0 || loadingFeatured ? (
-              <ProductGrid
-                products={featuredWigs}
-                columns={4}
-                loading={loadingFeatured}
-              />
-            ) : (
-              <div className="rounded-2xl border border-dashed border-ink/15 bg-[#FAF7F2]/60 py-8 text-center">
-                <p className="text-sm font-medium text-ink/60">
-                  No featured wigs currently listed.
-                </p>
-              </div>
-            )}
-          </section>
-
-          <section
-            aria-labelledby="featured-clothing-heading"
-            className="mt-10 border-t border-ink/10 pt-8 sm:mt-14 sm:pt-10"
-          >
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <h3
-                id="featured-clothing-heading"
-                className="font-serif text-xl text-ink sm:text-2xl"
-              >
-                Featured Clothing
+                A Glimpse of Our Luxe Wardrobe
               </h3>
               <Link
                 href="/shop/outfits"
-                className="group inline-flex items-center gap-1.5 border-b border-[#C89D34] pb-1 text-[10px] font-semibold tracking-[0.16em] uppercase text-ink transition-colors hover:text-chestnut"
+                className="group hidden min-h-11 items-center gap-2 rounded-lg bg-[#C89D34] px-4 py-2.5 text-[10px] font-bold tracking-[0.12em] uppercase text-ink shadow-sm transition-colors hover:bg-[#b0872a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B3A2A] md:inline-flex"
               >
-                Shop clothes
+                Explore More Outfits
                 <ArrowRightIcon width={13} height={13} className="transition-transform group-hover:translate-x-1" />
               </Link>
             </div>
@@ -184,6 +150,58 @@ export function HomePageClient() {
                 </Link>
               </div>
             )}
+            <div className="mt-5 flex justify-center md:hidden">
+              <Link
+                href="/shop/outfits"
+                className="group inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#C89D34] px-4 py-2.5 text-[10px] font-bold tracking-[0.12em] uppercase text-ink shadow-sm transition-colors hover:bg-[#b0872a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B3A2A]"
+              >
+                Explore More Outfits
+                <ArrowRightIcon width={13} height={13} className="transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </section>
+
+          <section
+            aria-labelledby="signature-wigs-heading"
+            className="mt-10 border-t border-ink/10 pt-8 sm:mt-14 sm:pt-10"
+          >
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <h3
+                id="signature-wigs-heading"
+                className="font-serif text-xl text-ink sm:text-2xl"
+              >
+                A Glimpse of Our Signature Wigs
+              </h3>
+              <Link
+                href="/shop"
+                className="group hidden min-h-11 items-center gap-2 rounded-lg bg-[#C89D34] px-4 py-2.5 text-[10px] font-bold tracking-[0.12em] uppercase text-ink shadow-sm transition-colors hover:bg-[#b0872a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B3A2A] md:inline-flex"
+              >
+                Explore all wigs
+                <ArrowRightIcon width={13} height={13} className="transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+            {featuredWigs.length > 0 || loadingFeatured ? (
+              <ProductGrid
+                products={featuredWigs}
+                columns={4}
+                loading={loadingFeatured}
+              />
+            ) : (
+              <div className="rounded-2xl border border-dashed border-ink/15 bg-[#FAF7F2]/60 py-8 text-center">
+                <p className="text-sm font-medium text-ink/60">
+                  No featured wigs currently listed.
+                </p>
+              </div>
+            )}
+            <div className="mt-5 flex justify-center md:hidden">
+              <Link
+                href="/shop"
+                className="group inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#C89D34] px-4 py-2.5 text-[10px] font-bold tracking-[0.12em] uppercase text-ink shadow-sm transition-colors hover:bg-[#b0872a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B3A2A]"
+              >
+                Explore all wigs
+                <ArrowRightIcon width={13} height={13} className="transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
           </section>
         </div>
       </section>
