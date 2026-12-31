@@ -195,7 +195,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
       url: 'https://dallian.online',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://dallian.online/logo.png',
+        url: 'https://dallian.online/logo1.png',
       },
     },
   };

@@ -56,7 +56,7 @@ export default function CategoriesPage() {
       name: 'Dallian Luxe',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://dallian.online/logo.png',
+        url: 'https://dallian.online/logo1.png',
       },
     },
     mainEntity: {

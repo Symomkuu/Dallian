@@ -100,7 +100,7 @@ const organizationSchema = {
   '@id': `${siteUrl}/#organization`,
   name: brand.name,
   url: siteUrl,
-  logo: { '@type': 'ImageObject', url: `${siteUrl}/logo.png` },
+  logo: { '@type': 'ImageObject', url: `${siteUrl}/logo1.png` },
   image: `${siteUrl}/shop-hero.jpg`,
   telephone: `+${String(brand.phoneIntl).replace(/\D/g, '')}`,
   address: {

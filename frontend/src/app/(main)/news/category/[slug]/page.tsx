@@ -157,7 +157,7 @@ export default async function CategoryNewsPage({ params }: CategoryPageProps) {
       url: 'https://dallian.online',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://dallian.online/logo.png',
+        url: 'https://dallian.online/logo1.png',
       },
     },
     ...(posts.length > 0

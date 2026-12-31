@@ -64,7 +64,7 @@ const homeSchema = {
       '@id': 'https://dallian.online/#organization',
       name: 'Dallian Luxe',
       url: 'https://dallian.online',
-      logo: 'https://dallian.online/logo.png',
+      logo: 'https://dallian.online/logo1.png',
       image: 'https://dallian.online/eefc5861-57ab-4e61-86c3-a90e1aa13f01.jpg',
       description:
         'Premier boutique for 100% raw virgin human hair wigs, HD lace frontals, Japanese Futura  wigs, salon installation, and restorative wig laundry in Nairobi.',

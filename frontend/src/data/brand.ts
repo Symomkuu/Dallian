@@ -8,7 +8,7 @@ export const brand = {
   addressLine1: 'Mountain Mall, Thika Road',
   addressLine2: 'Nairobi, Kenya',
   website: 'https://dallian.online',
-  logo: "/logo.png",
+  logo: "/logo1.png",
   socials: {
     facebook: 'https://www.facebook.com/profile.php?id=61594105355729',
     tiktok: 'https://www.tiktok.com/@dallian.luxe.hair',
