@@ -46,7 +46,7 @@ const heroImages = [
   '/shop-hero-3.jpg',
 ];
 
-const outfitHeroImages = ['/landscapedress1.jpg', '/landscapedress.jpg', '/landscapedress2.jpg'];
+const outfitHeroImages = ['/landscapedress1.jpg', '/landscapedress.jpg', '/landscapedress3.jpg'];
 
 function TypewriterText({ text }: { text: string }) {
   const [displayText, setDisplayText] = useState('');
